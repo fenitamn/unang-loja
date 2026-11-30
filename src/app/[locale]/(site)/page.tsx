@@ -6,6 +6,8 @@ import { PHOTOS, SERVICE_PHOTO } from "@/lib/images";
 import { listReviews } from "@/lib/store";
 import { requireUserPage } from "@/lib/auth";
 import WidgetTabs from "@/components/WidgetTabs";
+import DestinationCard from "@/components/DestinationCard";
+import { DESTINATIONS } from "@/lib/destinations";
 import { Eyebrow, SectionTitle, StarRow } from "@/components/ui";
 
 export default async function HomePage({
@@ -21,6 +23,7 @@ export default async function HomePage({
   const ts = await getTranslations("services");
   const tnav = await getTranslations("nav");
   const tc = await getTranslations("common");
+  const tw = await getTranslations("wisata");
 
   // Ulasan pelanggan yang sudah dimoderasi admin (maks. 3).
   const publishedReviews = (await listReviews({ published: true })).slice(0, 3);
@@ -319,6 +322,37 @@ export default async function HomePage({
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      {/* Destinasi wisata */}
+      <section className="mx-auto max-w-6xl px-4 py-14 md:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Eyebrow icon="📍">{tw("homeEyebrow")}</Eyebrow>
+            <SectionTitle className="mt-3">{tw("homeTitle")}</SectionTitle>
+            <p className="mt-2 max-w-xl text-sm text-ink-soft">{tw("homeSubtitle")}</p>
+          </div>
+          <Link
+            href="/wisata"
+            className="text-xs font-bold uppercase tracking-wide text-gold-600 hover:text-gold-700"
+          >
+            {tw("viewAll")} →
+          </Link>
+        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {DESTINATIONS.slice(0, 3).map((destination, index) => (
+            <DestinationCard
+              key={destination.slug}
+              destination={destination}
+              index={index}
+              name={tw(`items.${destination.slug}.name`)}
+              location={tw(`items.${destination.slug}.location`)}
+              description={tw(`items.${destination.slug}.description`)}
+              bookingLabel={tw("bookingCta")}
+              mapsLabel={tw("mapsCta")}
+            />
+          ))}
         </div>
       </section>
 
