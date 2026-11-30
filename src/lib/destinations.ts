@@ -8,7 +8,8 @@
 export interface Destination {
   slug: string;
   image: string;
-  mapsUrl: string;
+  mapsUrl?: string;
+  isNew?: boolean;
 }
 
 export const DESTINATIONS: Destination[] = [
@@ -61,5 +62,35 @@ export const DESTINATIONS: Destination[] = [
     slug: "pantai-pasir-putih-parbaba",
     image: "/images/wisata/pantai-pasir-putih-parbaba.jpg",
     mapsUrl: "https://share.google/DOERxun2mq6MGhlgU",
+  },
+  {
+    slug: "aek-sipitu-dai",
+    image: "/images/wisata/aek-sipitu-dai.jpg",
+    isNew: true,
+  },
+  {
+    slug: "air-terjun-situmurun-binangalom",
+    image: "/images/wisata/air-terjun-situmurun-binangalom.jpg",
+    isNew: true,
+  },
+  {
+    slug: "bukit-beta",
+    image: "/images/wisata/bukit-beta.jpg",
+    isNew: true,
+  },
+  {
+    slug: "desa-tomok",
+    image: "/images/wisata/desa-tomok.jpg",
+    isNew: true,
+  },
+  {
+    slug: "pusuk-buhit-samosir",
+    image: "/images/wisata/pusuk-buhit-samosir.jpg",
+    isNew: true,
+  },
+  {
+    slug: "tano-ponggol",
+    image: "/images/wisata/tano-ponggol.jpg",
+    isNew: true,
   },
 ];

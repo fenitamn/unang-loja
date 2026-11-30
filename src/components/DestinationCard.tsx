@@ -10,6 +10,7 @@ export default function DestinationCard({
   description,
   bookingLabel,
   mapsLabel,
+  newLabel,
 }: {
   destination: Destination;
   index: number;
@@ -18,6 +19,7 @@ export default function DestinationCard({
   description: string;
   bookingLabel: string;
   mapsLabel: string;
+  newLabel?: string;
 }) {
   return (
     <article className="card group flex flex-col overflow-hidden transition hover:border-gold-500 hover:shadow-md">
@@ -32,6 +34,11 @@ export default function DestinationCard({
         <span className="absolute left-3 top-3 rounded-full bg-navy-900/85 px-2.5 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
           {String(index + 1).padStart(2, "0")}
         </span>
+        {destination.isNew && newLabel ? (
+          <span className="absolute right-3 top-3 rounded-full bg-gold-500 px-2.5 py-1 text-[10px] font-bold text-navy-950 shadow-sm">
+            {newLabel}
+          </span>
+        ) : null}
         <span className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-navy-800 shadow-sm">
           <span aria-hidden="true">📍</span>
           <span className="truncate">{location}</span>
@@ -49,14 +56,16 @@ export default function DestinationCard({
           >
             {bookingLabel}
           </Link>
-          <a
-            href={destination.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border border-navy-200 px-4 py-2.5 text-center text-xs font-bold text-navy-800 transition hover:border-gold-500 hover:text-gold-700"
-          >
-            {mapsLabel} ↗
-          </a>
+          {destination.mapsUrl ? (
+            <a
+              href={destination.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-navy-200 px-4 py-2.5 text-center text-xs font-bold text-navy-800 transition hover:border-gold-500 hover:text-gold-700"
+            >
+              {mapsLabel} ↗
+            </a>
+          ) : null}
         </div>
       </div>
     </article>
