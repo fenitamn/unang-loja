@@ -50,6 +50,34 @@ export const CROSS_SELL: Partial<Record<ServiceKey, ServiceKey[]>> = {
 };
 
 /**
+ * Nomor kontak & WhatsApp resmi UNANG LOJA untuk layanan pelanggan dan operasional.
+ * Format baku: +62 851-4318-0788 / wa.me/6285143180788
+ */
+export const OFFICIAL_WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || "6285143180788";
+export const OFFICIAL_WHATSAPP_DISPLAY = "+62 851-4318-0788";
+export const getWhatsAppLink = (message?: string) => {
+  const base = `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+};
+
+/**
+ * Normalisasi nomor resi / kode pesanan:
+ * - Menghilangkan tanda baca di awal/akhir (mis. titik dari kalimat seperti "UL-20261126-5308.")
+ * - Menangani variasi format spasi, huruf kecil, dan nomor 12 digit (YYYYMMDDXXXX).
+ */
+export function normalizeResi(raw: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  const cleaned = trimmed.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, "").toUpperCase();
+  const digitsOnly = cleaned.replace(/[^0-9]/g, "");
+  if (digitsOnly.length === 12) {
+    return `UL-${digitsOnly.slice(0, 8)}-${digitsOnly.slice(8)}`;
+  }
+  return cleaned;
+}
+
+/**
  * Nomor tujuan pembayaran. Isi lewat environment publik sebelum menerima
  * pembayaran nyata; tanpa konfigurasi, pelanggan diarahkan ke admin via WhatsApp
  * agar tidak pernah melihat nomor rekening contoh sebagai tujuan transfer.
@@ -78,13 +106,14 @@ export const MEETING_POINTS = [
 ] as const;
 
 export type GuideCategory =
-  | "history"
-  | "photo"
-  | "culinary"
+  | "culture"
   | "nature"
+  | "adventure"
+  | "culinary"
+  | "photo"
+  | "history"
   | "architecture"
   | "sigale"
-  | "culture"
   | "lake";
 
 export type GuideArea = "tomok" | "tuktuk" | "pusuk" | "holbung";

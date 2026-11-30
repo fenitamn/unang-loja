@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { EmptyState, PageHeader, Panel } from "@/components/admin/AdminUI";
 import Icon from "@/components/admin/Icon";
 import OrderCard from "@/components/admin/OrderCard";
 import { listGuides, listOrders, type OrderRecord } from "@/lib/store";
+import { normalizeResi } from "@/lib/data";
 
 export default async function AdminOrdersPage({
   params,
@@ -22,10 +23,12 @@ export default async function AdminOrdersPage({
   ]);
 
   const needle = q.trim().toLowerCase();
+  const cleanResi = normalizeResi(q).toLowerCase();
   const filtered = orders.filter((order) => {
     const matchQ =
       !needle ||
       order.resi.toLowerCase().includes(needle) ||
+      (cleanResi && order.resi.toLowerCase().includes(cleanResi)) ||
       order.name.toLowerCase().includes(needle) ||
       order.phone.includes(needle) ||
       order.meeting_point.toLowerCase().includes(needle);
@@ -44,12 +47,24 @@ export default async function AdminOrdersPage({
         title="Manajemen Pemesanan"
         subtitle="Cari, filter, dan proses pesanan pelanggan. Perubahan status langsung terlihat di akun pelanggan dan halaman lacak."
       >
-        <Link
-          href="/api/admin/export"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-2 text-[10px] font-bold text-navy-800 hover:border-navy-300"
-        >
-          <Icon name="external" className="h-3.5 w-3.5" /> Ekspor CSV
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/admin/export?format=xlsx"
+            download
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-[10px] font-bold text-emerald-800 shadow-sm hover:bg-emerald-100 hover:border-emerald-400 transition"
+            title="Unduh laporan Excel (.xlsx) dengan kolom rapi dan format otomatis"
+          >
+            <Icon name="receipt" className="h-3.5 w-3.5 text-emerald-700" /> Ekspor Excel (.xlsx)
+          </a>
+          <a
+            href="/api/admin/export?format=csv"
+            download
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-2 text-[10px] font-bold text-navy-800 hover:border-navy-300 transition"
+            title="Unduh file CSV dengan pemisah titik-koma kompatibel Excel"
+          >
+            <Icon name="external" className="h-3.5 w-3.5" /> Ekspor CSV
+          </a>
+        </div>
       </PageHeader>
 
       <Panel>
@@ -131,7 +146,12 @@ export default async function AdminOrdersPage({
       ) : (
         <div className="space-y-3">
           {filtered.map((order) => (
-            <OrderCard key={order.id} order={order} guides={guideOptions} />
+            <OrderCard
+              key={order.id}
+              order={order}
+              guides={guideOptions}
+              defaultOpen={Boolean(q || filtered.length === 1)}
+            />
           ))}
         </div>
       )}

@@ -78,7 +78,7 @@ export default function AdminShell({
           alt="Logo UNANG LOJA"
           width={36}
           height={36}
-          className="h-9 w-9 shrink-0 rounded-lg border border-white/15 object-cover"
+          className="h-9 w-9 shrink-0 rounded-lg bg-white object-cover p-0.5 shadow-sm"
         />
         <div className="min-w-0 leading-tight">
           <p className="truncate font-serif text-sm font-bold text-white">UNANG LOJA</p>
