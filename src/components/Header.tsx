@@ -8,6 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 const NAV = [
   { href: "/", key: "home" },
   { href: "/layanan", key: "services" },
+  { href: "/wisata", key: "wisata" },
   { href: "/pemandu", key: "guides" },
   { href: "/status", key: "status" },
   { href: "/bantuan", key: "help" },

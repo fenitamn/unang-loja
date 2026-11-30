@@ -6,6 +6,7 @@
   "nav": {
     "home": "Beranda",
     "services": "Layanan & Tarif",
+    "wisata": "Destinasi Wisata",
     "guides": "Profil Pemandu",
     "book": "Pesan",
     "status": "Status Resi",
@@ -170,6 +171,77 @@
         "Urutan lokasi dirahasiakan sampai H-1"
       ],
       "cta": "Pesan Mystery Tour"
+    }
+  },
+  "wisata": {
+    "eyebrow": "Destinasi Wisata Pilihan",
+    "title": "10 Destinasi Wisata di Pulau Samosir",
+    "subtitle": "Kumpulan destinasi dari dokumen referensi Bukit Sibea Bea. Setiap kartu terhubung ke alur pemesanan pemandu yang sudah ada.",
+    "count": "10 destinasi",
+    "bookingCta": "Pesan Pemandu ke Sini",
+    "mapsCta": "Buka Peta",
+    "sourceNote": "Nama, tautan peta, dan foto diambil dari dokumen sumber yang diberikan. Deskripsi dibuat singkat berdasarkan nama, lokasi, dan foto referensi.",
+    "homeEyebrow": "Jelajahi Pulau Samosir",
+    "homeTitle": "Destinasi Wisata Pilihan",
+    "homeSubtitle": "Dari bukit panorama hingga pantai dan situs budaya, temukan destinasi yang bisa dipadukan dengan pemandu lokal.",
+    "viewAll": "Lihat semua 10 destinasi",
+    "cta": {
+      "eyebrow": "Rute Wisata",
+      "title": "Ingin mengunjungi beberapa destinasi dalam satu hari?",
+      "description": "Pilih pemandu lokal dan susun rute bersama. Pemesanan tetap melalui alur yang sama dengan layanan lainnya.",
+      "button": "Pesan Pemandu"
+    },
+    "items": {
+      "bukit-sibea-bea": {
+        "name": "Bukit Sibea Bea",
+        "location": "Pulau Samosir",
+        "description": "Destinasi bukit di Pulau Samosir; foto referensi menampilkan patung Yesus di area perbukitan."
+      },
+      "panatapan-dolok-nagugun": {
+        "name": "Wisata Panatapan Dolok Nagugun Sipira / Bukit Sipira",
+        "location": "Sipira, Samosir",
+        "description": "Titik pandang di kawasan Sipira dengan panorama perbukitan dan Danau Toba."
+      },
+      "bukit-holbung": {
+        "name": "Bukit Holbung Samosir",
+        "location": "Pulau Samosir",
+        "description": "Bukit hijau di Samosir dengan panorama Danau Toba."
+      },
+      "air-terjun-efrata": {
+        "name": "Air Terjun Efrata",
+        "location": "Pulau Samosir",
+        "description": "Air terjun di Samosir dengan aliran air di antara tebing hijau."
+      },
+      "danau-sidihoni": {
+        "name": "Danau Sidihoni",
+        "location": "Pulau Samosir",
+        "description": "Danau kecil di Samosir yang dikelilingi perbukitan hijau."
+      },
+      "pantai-batuhoda": {
+        "name": "Pantai Batuhoda",
+        "location": "Pulau Samosir",
+        "description": "Pantai di tepi Danau Toba dengan latar perbukitan."
+      },
+      "aek-rangat-pangururan": {
+        "name": "Aek Rangat Pangururan",
+        "location": "Pangururan, Samosir",
+        "description": "Pemandian air panas di Pangururan, Samosir."
+      },
+      "desa-wisata-tomok-parsaoran": {
+        "name": "Desa Wisata Tomok Parsaoran",
+        "location": "Tomok, Samosir",
+        "description": "Desa wisata di Tomok dengan rumah adat Batak Toba."
+      },
+      "huta-siallagan": {
+        "name": "Huta Siallagan",
+        "location": "Ambarita, Samosir",
+        "description": "Kampung adat di Ambarita dengan rumah adat dan batu kursi tradisional."
+      },
+      "pantai-pasir-putih-parbaba": {
+        "name": "Pantai Pasir Putih Parbaba",
+        "location": "Parbaba, Samosir",
+        "description": "Pantai pasir putih di Parbaba, Samosir, di tepi Danau Toba."
+      }
     }
   },
   "services": {

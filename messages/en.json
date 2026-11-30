@@ -6,6 +6,7 @@
   "nav": {
     "home": "Home",
     "services": "Services & Rates",
+    "wisata": "Destinations",
     "guides": "Our Guides",
     "book": "Book",
     "status": "Order Status",
@@ -170,6 +171,77 @@
         "Route order stays secret until H-1"
       ],
       "cta": "Book Mystery Tour"
+    }
+  },
+  "wisata": {
+    "eyebrow": "Featured Destinations",
+    "title": "10 Destinations on Samosir Island",
+    "subtitle": "A destination collection from the Bukit Sibea Bea reference document. Every card connects to the existing guide booking flow.",
+    "count": "10 destinations",
+    "bookingCta": "Book a Guide Here",
+    "mapsCta": "Open Map",
+    "sourceNote": "Names, map links, and photos were taken from the provided source document. Descriptions are brief and based on the names, locations, and reference photos.",
+    "homeEyebrow": "Explore Samosir Island",
+    "homeTitle": "Featured Destinations",
+    "homeSubtitle": "From panoramic hills to beaches and cultural sites, find a destination to combine with a local guide.",
+    "viewAll": "See all 10 destinations",
+    "cta": {
+      "eyebrow": "Tour Route",
+      "title": "Want to visit several destinations in one day?",
+      "description": "Choose a local guide and plan the route together. Booking uses the same flow as our other services.",
+      "button": "Book a Guide"
+    },
+    "items": {
+      "bukit-sibea-bea": {
+        "name": "Bukit Sibea Bea",
+        "location": "Samosir Island",
+        "description": "A hill destination on Samosir Island; the reference photo shows a Jesus statue in the hill area."
+      },
+      "panatapan-dolok-nagugun": {
+        "name": "Panatapan Dolok Nagugun Sipira / Bukit Sipira",
+        "location": "Sipira, Samosir",
+        "description": "A viewpoint in the Sipira area with views of the hills and Lake Toba."
+      },
+      "bukit-holbung": {
+        "name": "Bukit Holbung Samosir",
+        "location": "Samosir Island",
+        "description": "A green hill in Samosir with views of Lake Toba."
+      },
+      "air-terjun-efrata": {
+        "name": "Efrata Waterfall",
+        "location": "Samosir Island",
+        "description": "A waterfall in Samosir with water flowing between green cliffs."
+      },
+      "danau-sidihoni": {
+        "name": "Lake Sidihoni",
+        "location": "Samosir Island",
+        "description": "A small lake in Samosir surrounded by green hills."
+      },
+      "pantai-batuhoda": {
+        "name": "Batuhoda Beach",
+        "location": "Samosir Island",
+        "description": "A beach on the edge of Lake Toba with a backdrop of hills."
+      },
+      "aek-rangat-pangururan": {
+        "name": "Aek Rangat Pangururan",
+        "location": "Pangururan, Samosir",
+        "description": "A hot spring bathing area in Pangururan, Samosir."
+      },
+      "desa-wisata-tomok-parsaoran": {
+        "name": "Tomok Parsaoran Tourism Village",
+        "location": "Tomok, Samosir",
+        "description": "A tourism village in Tomok with traditional Batak Toba houses."
+      },
+      "huta-siallagan": {
+        "name": "Huta Siallagan",
+        "location": "Ambarita, Samosir",
+        "description": "A traditional village in Ambarita with traditional houses and stone chairs."
+      },
+      "pantai-pasir-putih-parbaba": {
+        "name": "Parbaba White Sand Beach",
+        "location": "Parbaba, Samosir",
+        "description": "A white sand beach in Parbaba, Samosir, on the edge of Lake Toba."
+      }
     }
   },
   "services": {
