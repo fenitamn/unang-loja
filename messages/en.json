@@ -175,16 +175,17 @@
   },
   "wisata": {
     "eyebrow": "Featured Destinations",
-    "title": "10 Destinations on Samosir Island",
+    "title": "{count} Destinations on Samosir Island",
     "subtitle": "A destination collection from the Bukit Sibea Bea reference document. Every card connects to the existing guide booking flow.",
-    "count": "10 destinations",
+    "count": "{count} destinations",
     "bookingCta": "Book a Guide Here",
     "mapsCta": "Open Map",
-    "sourceNote": "Names, map links, and photos were taken from the provided source document. Descriptions are brief and based on the names, locations, and reference photos.",
+    "newLabel": "New",
+    "sourceNote": "Names, map links (where available), and photos were taken from the provided source document. Descriptions are brief and based on the names, locations, and reference photos.",
     "homeEyebrow": "Explore Samosir Island",
     "homeTitle": "Featured Destinations",
     "homeSubtitle": "From panoramic hills to beaches and cultural sites, find a destination to combine with a local guide.",
-    "viewAll": "See all 10 destinations",
+    "viewAll": "See all {count} destinations",
     "cta": {
       "eyebrow": "Tour Route",
       "title": "Want to visit several destinations in one day?",
@@ -241,6 +242,36 @@
         "name": "Parbaba White Sand Beach",
         "location": "Parbaba, Samosir",
         "description": "A white sand beach in Parbaba, Samosir, on the edge of Lake Toba."
+      },
+      "aek-sipitu-dai": {
+        "name": "Aek Sipitu Dai",
+        "location": "Samosir Island",
+        "description": "A hot spring bathing area on Samosir Island; the reference photo shows a natural pool among rocks."
+      },
+      "air-terjun-situmurun-binangalom": {
+        "name": "Air Terjun Situmurun Binangalom",
+        "location": "Situmurun, Samosir",
+        "description": "A waterfall that falls directly into Lake Toba."
+      },
+      "bukit-beta": {
+        "name": "Bukit Beta",
+        "location": "Samosir Island",
+        "description": "A hill with green meadows and an iconic tree."
+      },
+      "desa-tomok": {
+        "name": "Desa Tomok",
+        "location": "Tomok, Samosir",
+        "description": "A traditional village in Tomok with Batak Toba houses."
+      },
+      "pusuk-buhit-samosir": {
+        "name": "Pusuk Buhit Samosir",
+        "location": "Samosir Island",
+        "description": "A mountain on Samosir Island; the reference photo shows hills and Lake Toba."
+      },
+      "tano-ponggol": {
+        "name": "Tano Ponggol",
+        "location": "Samosir Island",
+        "description": "A canal area with a red bridge on Samosir Island."
       }
     }
   },

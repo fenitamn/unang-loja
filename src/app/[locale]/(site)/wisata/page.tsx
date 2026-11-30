@@ -29,14 +29,14 @@ export default async function WisataPage({
           <div className="mt-5 max-w-3xl">
             <Eyebrow icon="📍">{t("eyebrow")}</Eyebrow>
             <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-navy-900 md:text-[40px] md:leading-[1.1]">
-              {t("title")}
+              {t("title", { count: DESTINATIONS.length })}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
               {t("subtitle")}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-gold-200 bg-white px-3 py-1.5 text-[11px] font-bold text-gold-700">
               <span aria-hidden="true">✦</span>
-              {t("count")}
+              {t("count", { count: DESTINATIONS.length })}
             </span>
           </div>
         </div>
@@ -54,6 +54,7 @@ export default async function WisataPage({
               description={t(`items.${destination.slug}.description`)}
               bookingLabel={t("bookingCta")}
               mapsLabel={t("mapsCta")}
+              newLabel={destination.isNew ? t("newLabel") : undefined}
             />
           ))}
         </div>

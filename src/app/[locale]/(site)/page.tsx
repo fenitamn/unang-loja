@@ -337,7 +337,7 @@ export default async function HomePage({
             href="/wisata"
             className="text-xs font-bold uppercase tracking-wide text-gold-600 hover:text-gold-700"
           >
-            {tw("viewAll")} →
+            {tw("viewAll", { count: DESTINATIONS.length })} →
           </Link>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

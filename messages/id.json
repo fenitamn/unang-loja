@@ -175,16 +175,17 @@
   },
   "wisata": {
     "eyebrow": "Destinasi Wisata Pilihan",
-    "title": "10 Destinasi Wisata di Pulau Samosir",
+    "title": "{count} Destinasi Wisata di Pulau Samosir",
     "subtitle": "Kumpulan destinasi dari dokumen referensi Bukit Sibea Bea. Setiap kartu terhubung ke alur pemesanan pemandu yang sudah ada.",
-    "count": "10 destinasi",
+    "count": "{count} destinasi",
     "bookingCta": "Pesan Pemandu ke Sini",
     "mapsCta": "Buka Peta",
-    "sourceNote": "Nama, tautan peta, dan foto diambil dari dokumen sumber yang diberikan. Deskripsi dibuat singkat berdasarkan nama, lokasi, dan foto referensi.",
+    "newLabel": "Baru",
+    "sourceNote": "Nama, tautan peta (bila tersedia), dan foto diambil dari dokumen sumber yang diberikan. Deskripsi dibuat singkat berdasarkan nama, lokasi, dan foto referensi.",
     "homeEyebrow": "Jelajahi Pulau Samosir",
     "homeTitle": "Destinasi Wisata Pilihan",
     "homeSubtitle": "Dari bukit panorama hingga pantai dan situs budaya, temukan destinasi yang bisa dipadukan dengan pemandu lokal.",
-    "viewAll": "Lihat semua 10 destinasi",
+    "viewAll": "Lihat semua {count} destinasi",
     "cta": {
       "eyebrow": "Rute Wisata",
       "title": "Ingin mengunjungi beberapa destinasi dalam satu hari?",
@@ -241,6 +242,36 @@
         "name": "Pantai Pasir Putih Parbaba",
         "location": "Parbaba, Samosir",
         "description": "Pantai pasir putih di Parbaba, Samosir, di tepi Danau Toba."
+      },
+      "aek-sipitu-dai": {
+        "name": "Aek Sipitu Dai",
+        "location": "Pulau Samosir",
+        "description": "Pemandian air panas di Pulau Samosir; foto referensi menampilkan kolam alami di antara bebatuan."
+      },
+      "air-terjun-situmurun-binangalom": {
+        "name": "Air Terjun Situmurun Binangalom",
+        "location": "Situmurun, Samosir",
+        "description": "Air terjun yang jatuh langsung ke Danau Toba."
+      },
+      "bukit-beta": {
+        "name": "Bukit Beta",
+        "location": "Pulau Samosir",
+        "description": "Bukit dengan padang rumput hijau dan pohon ikonik."
+      },
+      "desa-tomok": {
+        "name": "Desa Tomok",
+        "location": "Tomok, Samosir",
+        "description": "Desa adat di Tomok dengan rumah adat Batak Toba."
+      },
+      "pusuk-buhit-samosir": {
+        "name": "Pusuk Buhit Samosir",
+        "location": "Pulau Samosir",
+        "description": "Gunung di Pulau Samosir; foto referensi menampilkan panorama perbukitan dan Danau Toba."
+      },
+      "tano-ponggol": {
+        "name": "Tano Ponggol",
+        "location": "Pulau Samosir",
+        "description": "Kawasan kanal dengan jembatan merah di Pulau Samosir."
       }
     }
   },
