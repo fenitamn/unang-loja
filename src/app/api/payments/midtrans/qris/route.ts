@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession, sameOrigin } from "@/lib/auth";
 import { serviceLabel } from "@/lib/admin-ui";
-import { chargeMidtransQris, midtransConfigured } from "@/lib/midtrans";
+import { createMidtransSnapQris, midtransConfigured } from "@/lib/midtrans";
 import { getOrderByResi } from "@/lib/store";
 
 /**
  * POST /api/payments/midtrans/qris
- * Membuat kode QRIS Midtrans untuk pesanan yang sudah dibuat (berdasarkan resi).
+ * Membuat sesi pembayaran QRIS Midtrans Snap untuk pesanan berdasarkan nomor resi.
  */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) {
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const qris = await chargeMidtransQris({
+    const snap = await createMidtransSnapQris({
       orderId: order.resi,
       grossAmount: order.total,
       customerName: order.name,
@@ -63,10 +63,10 @@ export async function POST(req: NextRequest) {
       alreadyPaid: false,
       resi: order.resi,
       total: order.total,
-      qrString: qris.qrString,
-      qrUrl: qris.qrUrl,
-      expiryTime: qris.expiryTime,
-      transactionId: qris.transactionId,
+      snapToken: snap.token,
+      redirectUrl: snap.redirectUrl,
+      snapJsUrl: snap.snapJsUrl,
+      clientKey: snap.clientKey,
     });
   } catch (error) {
     console.error("[midtrans:qris]", error);
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
       {
         error:
           error instanceof Error
-            ? `Gagal membuat QRIS Midtrans: ${error.message}`
+            ? `Gagal membuat pembayaran QRIS Midtrans: ${error.message}`
             : "Gagal menghubungi Midtrans.",
       },
       { status: 502 },

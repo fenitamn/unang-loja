@@ -1,7 +1,7 @@
 import crypto from "crypto";
 
 /**
- * Konfigurasi & helper Midtrans Core API (QRIS Otomatis).
+ * Konfigurasi & helper Midtrans Snap API (QRIS Otomatis).
  * Mode default: Sandbox (MIDTRANS_IS_PRODUCTION !== "true").
  */
 
@@ -13,8 +13,22 @@ export function midtransServerKey(): string {
   return process.env.MIDTRANS_SERVER_KEY?.trim() || "";
 }
 
+export function midtransClientKey(): string {
+  return (
+    process.env.MIDTRANS_CLIENT_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.trim() ||
+    ""
+  );
+}
+
 export function midtransConfigured(): boolean {
   return Boolean(midtransServerKey());
+}
+
+function midtransSnapBaseUrl(): string {
+  return midtransIsProduction()
+    ? "https://app.midtrans.com"
+    : "https://app.sandbox.midtrans.com";
 }
 
 function midtransApiBaseUrl(): string {
@@ -28,35 +42,33 @@ function authHeader(): string {
   return `Basic ${encoded}`;
 }
 
-export interface MidtransQrisChargeResult {
+export interface MidtransSnapResult {
   orderId: string;
-  transactionId: string;
-  transactionStatus: string;
-  grossAmount: number;
-  qrString: string | null;
-  qrUrl: string | null;
-  expiryTime: string | null;
+  token: string;
+  redirectUrl: string;
+  snapJsUrl: string;
+  clientKey: string;
 }
 
 /**
- * Membuat transaksi QRIS di Midtrans Core API (/v2/charge).
- * Menghasilkan qr_string & URL gambar QRIS dengan nominal yang sudah dikunci.
+ * Membuat transaksi QRIS di Midtrans Snap API (/snap/v1/transactions).
+ * Mengunci metode ke QRIS (other_qris & gopay) dengan nominal sesuai pesanan.
  */
-export async function chargeMidtransQris(params: {
+export async function createMidtransSnapQris(params: {
   orderId: string;
   grossAmount: number;
   customerName: string;
   customerEmail?: string | null;
   customerPhone: string;
   itemName: string;
-}): Promise<MidtransQrisChargeResult> {
+}): Promise<MidtransSnapResult> {
   const amount = Math.max(1000, Math.round(params.grossAmount));
   const payload = {
-    payment_type: "qris",
     transaction_details: {
       order_id: params.orderId,
       gross_amount: amount,
     },
+    enabled_payments: ["other_qris", "gopay"],
     item_details: [
       {
         id: params.orderId,
@@ -70,12 +82,9 @@ export async function chargeMidtransQris(params: {
       email: params.customerEmail || "customer@unangloja.id",
       phone: params.customerPhone,
     },
-    qris: {
-      acquirer: "gopay",
-    },
   };
 
-  const res = await fetch(`${midtransApiBaseUrl()}/v2/charge`, {
+  const res = await fetch(`${midtransSnapBaseUrl()}/snap/v1/transactions`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -87,31 +96,23 @@ export async function chargeMidtransQris(params: {
   });
 
   const data = (await res.json().catch(() => ({}))) as {
-    status_code?: string;
-    status_message?: string;
-    transaction_id?: string;
-    transaction_status?: string;
-    order_id?: string;
-    gross_amount?: string;
-    qr_string?: string;
-    expiry_time?: string;
-    actions?: Array<{ name?: string; url?: string }>;
+    token?: string;
+    redirect_url?: string;
+    error_messages?: string[];
   };
 
-  if (!res.ok || (data.status_code && !["200", "201"].includes(data.status_code))) {
-    throw new Error(data.status_message || `Midtrans error (${res.status})`);
+  if (!res.ok || !data.token || !data.redirect_url) {
+    throw new Error(
+      data.error_messages?.join(", ") || `Midtrans Snap error (${res.status})`,
+    );
   }
 
-  const qrAction = data.actions?.find((a) => a.name === "generate-qr-code");
-
   return {
-    orderId: data.order_id || params.orderId,
-    transactionId: data.transaction_id || "",
-    transactionStatus: data.transaction_status || "pending",
-    grossAmount: amount,
-    qrString: data.qr_string || null,
-    qrUrl: qrAction?.url || null,
-    expiryTime: data.expiry_time || null,
+    orderId: params.orderId,
+    token: data.token,
+    redirectUrl: data.redirect_url,
+    snapJsUrl: `${midtransSnapBaseUrl()}/snap/snap.js`,
+    clientKey: midtransClientKey(),
   };
 }
 
@@ -123,7 +124,7 @@ export interface MidtransStatusResult {
   expired: boolean;
 }
 
-/** Mengecek status transaksi langsung ke Midtrans (/v2/{orderId}/status). */
+/** Mengecek status transaksi ke Midtrans (/v2/{orderId}/status) bila tersedia. */
 export async function getMidtransStatus(orderId: string): Promise<MidtransStatusResult> {
   const res = await fetch(
     `${midtransApiBaseUrl()}/v2/${encodeURIComponent(orderId)}/status`,
@@ -137,8 +138,15 @@ export async function getMidtransStatus(orderId: string): Promise<MidtransStatus
     },
   );
 
+  if (!res.ok) {
+    return {
+      transactionStatus: "pending",
+      paid: false,
+      expired: false,
+    };
+  }
+
   const data = (await res.json().catch(() => ({}))) as {
-    status_code?: string;
     transaction_status?: string;
     fraud_status?: string;
     payment_type?: string;

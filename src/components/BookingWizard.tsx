@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import QRCode from "qrcode";
 import { Link } from "@/i18n/navigation";
 import {
   CROSS_SELL,
@@ -196,9 +195,7 @@ export default function BookingWizard({
   const [qrisSession, setQrisSession] = useState<{
     resi: string;
     total: number;
-    qrDataUrl: string | null;
-    qrUrl: string | null;
-    expiryTime: string | null;
+    redirectUrl: string;
     paid: boolean;
     expired: boolean;
   } | null>(null);
@@ -505,9 +502,7 @@ export default function BookingWizard({
         const qrisData = (await qrisRes.json().catch(() => ({}))) as {
           error?: string;
           alreadyPaid?: boolean;
-          qrString?: string | null;
-          qrUrl?: string | null;
-          expiryTime?: string | null;
+          redirectUrl?: string | null;
           total?: number;
         };
 
@@ -526,21 +521,17 @@ export default function BookingWizard({
           return;
         }
 
-        let qrDataUrl: string | null = null;
-        if (qrisData.qrString) {
-          qrDataUrl = await QRCode.toDataURL(qrisData.qrString, {
-            width: 300,
-            margin: 2,
-            color: { dark: "#0B1F3A", light: "#FFFFFF" },
-          }).catch(() => null);
+        if (!qrisData.redirectUrl) {
+          setError(
+            `Pesanan ${data.order.resi} tersimpan, namun tautan pembayaran Midtrans kosong.`,
+          );
+          return;
         }
 
         setQrisSession({
           resi: data.order.resi,
           total: qrisData.total ?? total,
-          qrDataUrl,
-          qrUrl: qrisData.qrUrl ?? null,
-          expiryTime: qrisData.expiryTime ?? null,
+          redirectUrl: qrisData.redirectUrl,
           paid: false,
           expired: false,
         });
@@ -558,9 +549,8 @@ export default function BookingWizard({
     }
   }
 
-  /* ---------- Layar 1 Frame Pembayaran QRIS Otomatis ---------- */
+  /* ---------- Layar 1 Frame Pembayaran QRIS Otomatis (Midtrans Snap) ---------- */
   if (qrisSession) {
-    const qrSrc = qrisSession.qrDataUrl || qrisSession.qrUrl || "/images/qris-unang-loja.jpg";
     return (
       <div className="mx-auto max-w-xl py-4">
         <div className="card overflow-hidden border border-line bg-white shadow-lg">
@@ -623,35 +613,35 @@ export default function BookingWizard({
               </div>
             ) : (
               <>
-                <div className="rounded-xl bg-brand-50 px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
-                    Total Pembayaran
-                  </p>
-                  <p className="text-2xl font-extrabold text-brand-600">
-                    {formatIDR(qrisSession.total)}
-                  </p>
-                </div>
-
-                <div className="mx-auto mt-5 inline-block rounded-2xl border border-line bg-white p-3 shadow-sm">
-                  <img
-                    src={qrSrc}
-                    alt={`QRIS ${qrisSession.resi}`}
-                    className="h-60 w-60 object-contain"
-                  />
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+                <div className="mb-4 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3 text-left">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
+                      Total Pembayaran
+                    </p>
+                    <p className="text-xl font-extrabold text-brand-600">
+                      {formatIDR(qrisSession.total)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold text-amber-800">
                     <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
-                    Menunggu pembayaran… (otomatis terdeteksi)
+                    Menunggu pembayaran…
                   </span>
                 </div>
 
+                <div className="overflow-hidden rounded-xl border border-line bg-white">
+                  <iframe
+                    src={qrisSession.redirectUrl}
+                    title={`Pembayaran QRIS ${qrisSession.resi}`}
+                    className="h-[540px] w-full border-0"
+                    allow="payment"
+                  />
+                </div>
+
                 <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink-soft">
-                  Scan dengan BCA Mobile, Livin&apos; Mandiri, BRImo, DANA, GoPay, OVO, atau ShopeePay. Tidak perlu unggah bukti bayar — setelah berhasil dibayar, resi langsung muncul otomatis.
+                  Tidak perlu unggah bukti transfer. Setelah QRIS berhasil dibayar, halaman ini otomatis menampilkan <strong>Pembayaran Berhasil</strong> dan memunculkan resi Anda.
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => void checkQrisStatus(qrisSession.resi)}
@@ -661,11 +651,12 @@ export default function BookingWizard({
                     {checkingQris ? "Mengecek…" : "Cek Status Pembayaran"}
                   </button>
                   <a
-                    href={qrSrc}
-                    download={`qris-unang-loja-${qrisSession.resi}.png`}
+                    href={qrisSession.redirectUrl}
+                    target="_blank"
+                    rel="noreferrer"
                     className="rounded-lg border border-line bg-white px-4 py-2 text-xs font-bold text-navy-900 transition hover:border-navy-400"
                   >
-                    Unduh Gambar QRIS
+                    Buka di Tab Baru ↗
                   </a>
                 </div>
               </>
