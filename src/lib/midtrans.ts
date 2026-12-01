@@ -48,11 +48,15 @@ export interface MidtransSnapResult {
   redirectUrl: string;
   snapJsUrl: string;
   clientKey: string;
+  qrString: string | null;
+  qrisUrl: string | null;
+  qrisExpiration: string | null;
 }
 
 /**
- * Membuat transaksi QRIS di Midtrans Snap API (/snap/v1/transactions).
- * Mengunci metode ke QRIS (other_qris & gopay) dengan nominal sesuai pesanan.
+ * Membuat transaksi QRIS di Midtrans Snap API (/snap/v1/transactions)
+ * lalu langsung men-charge metode other_qris agar barcode QRIS (qr_string & qris_url)
+ * langsung muncul tanpa menu pilihan metode pembayaran lagi.
  */
 export async function createMidtransSnapQris(params: {
   orderId: string;
@@ -68,7 +72,7 @@ export async function createMidtransSnapQris(params: {
       order_id: params.orderId,
       gross_amount: amount,
     },
-    enabled_payments: ["other_qris", "gopay"],
+    enabled_payments: ["other_qris"],
     item_details: [
       {
         id: params.orderId,
@@ -107,12 +111,44 @@ export async function createMidtransSnapQris(params: {
     );
   }
 
+  // Langsung charge other_qris pada token Snap agar barcode QRIS langsung tersedia
+  let qrString: string | null = null;
+  let qrisUrl: string | null = null;
+  let qrisExpiration: string | null = null;
+  try {
+    const chargeRes = await fetch(
+      `${midtransSnapBaseUrl()}/snap/v2/transactions/${encodeURIComponent(data.token)}/charge`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ payment_type: "other_qris" }),
+        cache: "no-store",
+      },
+    );
+    const chargeData = (await chargeRes.json().catch(() => ({}))) as {
+      qr_string?: string;
+      qris_url?: string;
+      qris_expiration?: string;
+    };
+    if (chargeData.qr_string) qrString = chargeData.qr_string;
+    if (chargeData.qris_url) qrisUrl = chargeData.qris_url;
+    if (chargeData.qris_expiration) qrisExpiration = chargeData.qris_expiration;
+  } catch {
+    // Fallback tetap mengembalikan redirectUrl jika charge langsung gagal
+  }
+
   return {
     orderId: params.orderId,
     token: data.token,
     redirectUrl: data.redirect_url,
     snapJsUrl: `${midtransSnapBaseUrl()}/snap/snap.js`,
     clientKey: midtransClientKey(),
+    qrString,
+    qrisUrl,
+    qrisExpiration,
   };
 }
 

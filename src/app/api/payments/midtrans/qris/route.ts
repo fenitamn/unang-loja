@@ -67,6 +67,9 @@ export async function POST(req: NextRequest) {
       redirectUrl: snap.redirectUrl,
       snapJsUrl: snap.snapJsUrl,
       clientKey: snap.clientKey,
+      qrString: snap.qrString,
+      qrisUrl: snap.qrisUrl,
+      qrisExpiration: snap.qrisExpiration,
     });
   } catch (error) {
     console.error("[midtrans:qris]", error);
