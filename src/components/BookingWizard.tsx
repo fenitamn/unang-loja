@@ -19,7 +19,6 @@ import {
   type ServiceKey,
   type ZoneKey,
 } from "@/lib/data";
-import { buildDynamicQris, QRIS_MERCHANT_NAME, QRIS_NMID } from "@/lib/qris";
 import { Eyebrow } from "@/components/ui";
 
 type SuitcaseSize = "kabin" | "medium" | "large";
@@ -194,6 +193,16 @@ export default function BookingWizard({
   const [activeStep, setActiveStep] = useState(0);
   const [orderNo, setOrderNo] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState("UNPAID");
+  const [qrisSession, setQrisSession] = useState<{
+    resi: string;
+    total: number;
+    qrDataUrl: string | null;
+    qrUrl: string | null;
+    expiryTime: string | null;
+    paid: boolean;
+    expired: boolean;
+  } | null>(null);
+  const [checkingQris, setCheckingQris] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -311,26 +320,46 @@ export default function BookingWizard({
     [lines],
   );
 
-  const [qrisDataUrl, setQrisDataUrl] = useState<string | null>(null);
+  async function checkQrisStatus(resi: string) {
+    setCheckingQris(true);
+    try {
+      const res = await fetch(
+        `/api/payments/midtrans/status?resi=${encodeURIComponent(resi)}`,
+        { cache: "no-store" },
+      );
+      if (!res.ok) return;
+      const data = (await res.json().catch(() => ({}))) as {
+        paid?: boolean;
+        expired?: boolean;
+      };
+      if (data.paid) {
+        setQrisSession((prev) => (prev ? { ...prev, paid: true } : prev));
+      } else if (data.expired) {
+        setQrisSession((prev) => (prev ? { ...prev, expired: true } : prev));
+      }
+    } finally {
+      setCheckingQris(false);
+    }
+  }
+
   useEffect(() => {
-    if (form.method !== "qris") return;
-    let active = true;
-    const payload = buildDynamicQris(total);
-    QRCode.toDataURL(payload, {
-      width: 280,
-      margin: 2,
-      color: { dark: "#0B1F3A", light: "#FFFFFF" },
-    })
-      .then((url) => {
-        if (active) setQrisDataUrl(url);
-      })
-      .catch(() => {
-        if (active) setQrisDataUrl(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [form.method, total]);
+    if (!qrisSession || qrisSession.paid || qrisSession.expired) return;
+    const timer = window.setInterval(() => {
+      void checkQrisStatus(qrisSession.resi);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [qrisSession]);
+
+  useEffect(() => {
+    if (!qrisSession?.paid) return;
+    const timer = window.setTimeout(() => {
+      setOrderNo(qrisSession.resi);
+      setPaymentStatus("PAID");
+      setQrisSession(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [qrisSession]);
 
   const suggestions = useMemo(() => {
     if (!form.serviceKey) return [] as ServiceKey[];
@@ -466,6 +495,59 @@ export default function BookingWizard({
         setError(data.error ?? t("submitError"));
         return;
       }
+
+      if (form.method === "qris") {
+        const qrisRes = await fetch("/api/payments/midtrans/qris", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resi: data.order.resi }),
+        });
+        const qrisData = (await qrisRes.json().catch(() => ({}))) as {
+          error?: string;
+          alreadyPaid?: boolean;
+          qrString?: string | null;
+          qrUrl?: string | null;
+          expiryTime?: string | null;
+          total?: number;
+        };
+
+        if (!qrisRes.ok) {
+          setError(
+            qrisData.error ??
+              `Pesanan ${data.order.resi} tersimpan, namun QRIS Midtrans gagal dibuat.`,
+          );
+          return;
+        }
+
+        if (qrisData.alreadyPaid) {
+          setOrderNo(data.order.resi);
+          setPaymentStatus("PAID");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        let qrDataUrl: string | null = null;
+        if (qrisData.qrString) {
+          qrDataUrl = await QRCode.toDataURL(qrisData.qrString, {
+            width: 300,
+            margin: 2,
+            color: { dark: "#0B1F3A", light: "#FFFFFF" },
+          }).catch(() => null);
+        }
+
+        setQrisSession({
+          resi: data.order.resi,
+          total: qrisData.total ?? total,
+          qrDataUrl,
+          qrUrl: qrisData.qrUrl ?? null,
+          expiryTime: qrisData.expiryTime ?? null,
+          paid: false,
+          expired: false,
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
       setOrderNo(data.order.resi);
       setPaymentStatus(data.order.payment_status ?? "UNPAID");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -474,6 +556,124 @@ export default function BookingWizard({
     } finally {
       setSubmitting(false);
     }
+  }
+
+  /* ---------- Layar 1 Frame Pembayaran QRIS Otomatis ---------- */
+  if (qrisSession) {
+    const qrSrc = qrisSession.qrDataUrl || qrisSession.qrUrl || "/images/qris-unang-loja.jpg";
+    return (
+      <div className="mx-auto max-w-xl py-4">
+        <div className="card overflow-hidden border border-line bg-white shadow-lg">
+          <div className="bg-navy-900 px-6 py-4 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold-300">
+                  Pembayaran QRIS Otomatis
+                </p>
+                <h2 className="mt-0.5 font-serif text-xl font-bold text-white">
+                  Scan QRIS untuk Menyelesaikan Pesanan
+                </h2>
+              </div>
+              <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-bold text-gold-200">
+                {qrisSession.resi}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-6 text-center">
+            {qrisSession.paid ? (
+              <div className="space-y-4 py-6">
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-3xl text-emerald-700">
+                  ✓
+                </div>
+                <h3 className="font-serif text-2xl font-bold text-emerald-800">
+                  Pembayaran Berhasil!
+                </h3>
+                <p className="mx-auto max-w-md text-sm text-ink-soft">
+                  Pembayaran QRIS sebesar{" "}
+                  <strong className="text-navy-900">{formatIDR(qrisSession.total)}</strong>{" "}
+                  telah terverifikasi otomatis. Mengalihkan ke resi pembayaran dan pemesanan Anda…
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderNo(qrisSession.resi);
+                    setPaymentStatus("PAID");
+                    setQrisSession(null);
+                  }}
+                  className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  Lihat Resi Pemesanan Sekarang →
+                </button>
+              </div>
+            ) : qrisSession.expired ? (
+              <div className="space-y-4 py-6">
+                <h3 className="font-serif text-xl font-bold text-brand-700">
+                  Kode QRIS Kedaluwarsa
+                </h3>
+                <p className="text-sm text-ink-soft">
+                  Batas waktu pembayaran QRIS telah berakhir. Silakan buat ulang pembayaran dari halaman pesanan Anda.
+                </p>
+                <Link
+                  href={`/akun/pesanan/${qrisSession.resi}`}
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800"
+                >
+                  Lihat Detail Pesanan
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-xl bg-brand-50 px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
+                    Total Pembayaran
+                  </p>
+                  <p className="text-2xl font-extrabold text-brand-600">
+                    {formatIDR(qrisSession.total)}
+                  </p>
+                </div>
+
+                <div className="mx-auto mt-5 inline-block rounded-2xl border border-line bg-white p-3 shadow-sm">
+                  <img
+                    src={qrSrc}
+                    alt={`QRIS ${qrisSession.resi}`}
+                    className="h-60 w-60 object-contain"
+                  />
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+                    Menunggu pembayaran… (otomatis terdeteksi)
+                  </span>
+                </div>
+
+                <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink-soft">
+                  Scan dengan BCA Mobile, Livin&apos; Mandiri, BRImo, DANA, GoPay, OVO, atau ShopeePay. Tidak perlu unggah bukti bayar — setelah berhasil dibayar, resi langsung muncul otomatis.
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void checkQrisStatus(qrisSession.resi)}
+                    disabled={checkingQris}
+                    className="rounded-lg bg-navy-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
+                  >
+                    {checkingQris ? "Mengecek…" : "Cek Status Pembayaran"}
+                  </button>
+                  <a
+                    href={qrSrc}
+                    download={`qris-unang-loja-${qrisSession.resi}.png`}
+                    className="rounded-lg border border-line bg-white px-4 py-2 text-xs font-bold text-navy-900 transition hover:border-navy-400"
+                  >
+                    Unduh Gambar QRIS
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   /* ---------- Layar sukses: voucher resi digital + PDF terpisah ---------- */
@@ -1443,49 +1643,23 @@ export default function BookingWizard({
                 })}
               </div>
 
-              {form.method && form.method === "qris" && (
-                <div className="mt-3 rounded-xl border border-navy-200 bg-navy-900 p-4 text-white">
-                  <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-                    <div className="shrink-0 rounded-xl bg-white p-2.5 shadow-sm">
-                      <img
-                        src={qrisDataUrl || "/images/qris-unang-loja.jpg"}
-                        alt={`QRIS ${QRIS_MERCHANT_NAME}`}
-                        className="h-44 w-44 object-contain"
-                      />
-                    </div>
-                    <div className="flex-1 text-center sm:text-left">
-                      <span className="inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-200">
-                        QRIS Standar Nasional
-                      </span>
-                      <p className="mt-1.5 text-sm font-bold text-white">
-                        {QRIS_MERCHANT_NAME}
+              {form.method === "qris" && (
+                <div className="mt-3 rounded-xl border border-emerald-200 bg-navy-900 p-4 text-sm text-white">
+                  <div className="flex items-start gap-3">
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-200">
+                      Otomatis
+                    </span>
+                    <div>
+                      <p className="font-semibold text-white">
+                        QRIS Otomatis via Midtrans Payment Gateway
                       </p>
-                      <p className="font-mono text-[11px] text-navy-200">
-                        NMID: {QRIS_NMID}
+                      <p className="mt-1 text-xs leading-relaxed text-navy-200">
+                        Tidak perlu unggah bukti transfer. Setelah menekan tombol{" "}
+                        <strong className="text-white">Kirim Pesanan &amp; Buat Resi</strong>,
+                        kode QRIS akan tampil dalam 1 frame. Begitu Anda scan &amp; bayar, status
+                        langsung berubah menjadi <strong className="text-emerald-300">Pembayaran Berhasil</strong>{" "}
+                        dan resi langsung muncul otomatis.
                       </p>
-                      {total > 0 ? (
-                        <p className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-gold-200">
-                          Nominal{" "}
-                          <span className="font-bold text-white">{formatIDR(total)}</span>{" "}
-                          otomatis terisi saat Anda scan QR ini.
-                        </p>
-                      ) : (
-                        <p className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-navy-100">
-                          Pilih layanan/destinasi terlebih dahulu agar nominal otomatis muncul saat scan.
-                        </p>
-                      )}
-                      <p className="mt-2 text-[11px] leading-relaxed text-navy-200">
-                        Scan via BCA Mobile, Livin&apos; Mandiri, BRImo, DANA, GoPay, OVO, ShopeePay, atau aplikasi QRIS lainnya, lalu unggah bukti bayar di bawah.
-                      </p>
-                      {qrisDataUrl && (
-                        <a
-                          href={qrisDataUrl}
-                          download={`qris-unang-loja-${total > 0 ? total : "statis"}.png`}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 shadow-sm transition hover:bg-gold-50"
-                        >
-                          Unduh Gambar QRIS
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -1513,26 +1687,30 @@ export default function BookingWizard({
                 <p className="text-2xl font-extrabold text-brand-600">{formatIDR(total)}</p>
               </div>
 
-              <div className="mt-4">
-                <p className="text-[11px] font-bold text-navy-900">{t("step4.upload")}</p>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={onProofFile}
-                  className="mt-2 block w-full rounded-lg border border-line px-3 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                />
-                {form.proofName && (
-                  <p className="mt-1 text-[11px] text-navy-700">
-                    {t("step4.uploading", { file: form.proofName })}
-                  </p>
-                )}
-                <p className="mt-1 text-[10px] text-ink-soft">{t("step4.uploadHint")}</p>
-              </div>
+              {form.method !== "qris" && (
+                <>
+                  <div className="mt-4">
+                    <p className="text-[11px] font-bold text-navy-900">{t("step4.upload")}</p>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={onProofFile}
+                      className="mt-2 block w-full rounded-lg border border-line px-3 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-navy-900 file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                    />
+                    {form.proofName && (
+                      <p className="mt-1 text-[11px] text-navy-700">
+                        {t("step4.uploading", { file: form.proofName })}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[10px] text-ink-soft">{t("step4.uploadHint")}</p>
+                  </div>
 
-              <p className="mt-4 rounded-xl bg-cream p-3 text-[11px] leading-relaxed text-ink-soft">
-                {t("step4.note")}
-              </p>
+                  <p className="mt-4 rounded-xl bg-cream p-3 text-[11px] leading-relaxed text-ink-soft">
+                    {t("step4.note")}
+                  </p>
+                </>
+              )}
             </div>
 
             {error && (
