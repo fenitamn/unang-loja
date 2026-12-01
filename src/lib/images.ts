@@ -1,9 +1,11 @@
 /**
- * Foto asli Pulau Samosir & Danau Toba (Wikimedia Commons, lisensi bebas).
+ * Foto Pulau Samosir & Danau Toba. Sebagian dari Wikimedia Commons (lisensi bebas),
+ * sebagian lagi gambar referensi pemilik proyek.
  * File fisik ada di /public/images — lihat public/images/CREDITS.md untuk atribusi.
  */
 export const PHOTOS = {
   hero: "/images/hero.jpg", // Panorama Danau Toba & Pulau Samosir
+  heroToba: "/images/hero-toba.jpg", // Foto Danau Toba untuk hero full-width
   rumahBolon: "/images/rumah-bolon.jpg", // Rumah adat Batak Toba
   tuktuk: "/images/tuktuk.jpg", // Pemandangan dari hotel, Tuk Tuk (Carolina Hotel)
   tuktukLake: "/images/tuktuk-lake.jpg", // Tuk Tuk dilihat dari danau

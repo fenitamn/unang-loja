@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(),
   },
+  images: {
+    qualities: [75, 90],
+  },
   async redirects() {
     return [
       {
