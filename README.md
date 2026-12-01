@@ -44,7 +44,7 @@ Salin `.env.example` menjadi `.env.local`. Variabel utama:
 
 | Variabel | Wajib | Keterangan |
 |---|---|---|
-| `SUPABASE_URL` | Produksi | URL proyek Supabase. |
+| `SUPABASE_URL` | Produksi | URL proyek Supabase. `NEXT_PUBLIC_SUPABASE_URL` diterima sebagai fallback. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Produksi | Service role key (server-only, jangan diekspos ke client). |
 | `AUTH_SECRET` | Produksi | String acak minimal 16 karakter untuk menandatangani sesi. |
 | `ADMIN_EMAIL` | Produksi | Email admin pertama. |
@@ -68,6 +68,18 @@ Buat `AUTH_SECRET`:
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
+
+## Health check
+
+Setelah deploy, buka:
+
+```text
+https://unang-loja.vercel.app/api/health
+```
+
+Endpoint ini hanya mengembalikan status boolean (`database`, `authSecret`, `adminSeed`) —
+tidak pernah mengembalikan URL, key, atau secret. Jika `database` bernilai `missing`,
+tambahkan `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` di Vercel Production lalu redeploy.
 
 ## Database Supabase
 
