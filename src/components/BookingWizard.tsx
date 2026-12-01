@@ -204,6 +204,7 @@ export default function BookingWizard({
     expired: boolean;
   } | null>(null);
   const [checkingQris, setCheckingQris] = useState(false);
+  const [copiedQrisUrl, setCopiedQrisUrl] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -699,6 +700,19 @@ export default function BookingWizard({
                     >
                       Unduh Gambar QRIS
                     </a>
+                  )}
+                  {qrisSession.qrisUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(qrisSession.qrisUrl || "");
+                        setCopiedQrisUrl(true);
+                        window.setTimeout(() => setCopiedQrisUrl(false), 2500);
+                      }}
+                      className="rounded-lg border border-line bg-cream px-4 py-2 text-xs font-bold text-navy-900 transition hover:border-navy-400"
+                    >
+                      {copiedQrisUrl ? "URL Tersalin ✓" : "Salin URL QRIS (Simulator)"}
+                    </button>
                   )}
                 </div>
               </>
