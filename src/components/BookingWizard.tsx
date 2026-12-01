@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import QRCode from "qrcode";
 import { Link } from "@/i18n/navigation";
 import {
   CROSS_SELL,
@@ -18,6 +19,7 @@ import {
   type ServiceKey,
   type ZoneKey,
 } from "@/lib/data";
+import { buildDynamicQris, QRIS_MERCHANT_NAME, QRIS_NMID } from "@/lib/qris";
 import { Eyebrow } from "@/components/ui";
 
 type SuitcaseSize = "kabin" | "medium" | "large";
@@ -308,6 +310,27 @@ export default function BookingWizard({
     () => lines.reduce((sum, line) => sum + line.qty * line.unit, 0),
     [lines],
   );
+
+  const [qrisDataUrl, setQrisDataUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (form.method !== "qris") return;
+    let active = true;
+    const payload = buildDynamicQris(total);
+    QRCode.toDataURL(payload, {
+      width: 280,
+      margin: 2,
+      color: { dark: "#0B1F3A", light: "#FFFFFF" },
+    })
+      .then((url) => {
+        if (active) setQrisDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrisDataUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [form.method, total]);
 
   const suggestions = useMemo(() => {
     if (!form.serviceKey) return [] as ServiceKey[];
@@ -1420,7 +1443,55 @@ export default function BookingWizard({
                 })}
               </div>
 
-              {form.method && (
+              {form.method && form.method === "qris" && (
+                <div className="mt-3 rounded-xl border border-navy-200 bg-navy-900 p-4 text-white">
+                  <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                    <div className="shrink-0 rounded-xl bg-white p-2.5 shadow-sm">
+                      <img
+                        src={qrisDataUrl || "/images/qris-unang-loja.jpg"}
+                        alt={`QRIS ${QRIS_MERCHANT_NAME}`}
+                        className="h-44 w-44 object-contain"
+                      />
+                    </div>
+                    <div className="flex-1 text-center sm:text-left">
+                      <span className="inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-200">
+                        QRIS Standar Nasional
+                      </span>
+                      <p className="mt-1.5 text-sm font-bold text-white">
+                        {QRIS_MERCHANT_NAME}
+                      </p>
+                      <p className="font-mono text-[11px] text-navy-200">
+                        NMID: {QRIS_NMID}
+                      </p>
+                      {total > 0 ? (
+                        <p className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-gold-200">
+                          Nominal{" "}
+                          <span className="font-bold text-white">{formatIDR(total)}</span>{" "}
+                          otomatis terisi saat Anda scan QR ini.
+                        </p>
+                      ) : (
+                        <p className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-navy-100">
+                          Pilih layanan/destinasi terlebih dahulu agar nominal otomatis muncul saat scan.
+                        </p>
+                      )}
+                      <p className="mt-2 text-[11px] leading-relaxed text-navy-200">
+                        Scan via BCA Mobile, Livin&apos; Mandiri, BRImo, DANA, GoPay, OVO, ShopeePay, atau aplikasi QRIS lainnya, lalu unggah bukti bayar di bawah.
+                      </p>
+                      {qrisDataUrl && (
+                        <a
+                          href={qrisDataUrl}
+                          download={`qris-unang-loja-${total > 0 ? total : "statis"}.png`}
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 shadow-sm transition hover:bg-gold-50"
+                        >
+                          Unduh Gambar QRIS
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {form.method && form.method !== "qris" && (
                 <div className="mt-3 rounded-xl bg-navy-900 p-4 text-sm text-white">
                   <p className="font-medium">
                     {t("step4.method")}: {t(`step4.methods.${form.method}`)}
