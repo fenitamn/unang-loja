@@ -1,8 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import PageHero from "@/components/PageHero";
 import StatusLookup from "@/components/StatusLookup";
-import { Breadcrumb, Eyebrow } from "@/components/ui";
 import { requireUserPage } from "@/lib/auth";
 import { normalizeResi } from "@/lib/data";
+import { PHOTOS } from "@/lib/images";
 
 export default async function StatusPage({
   params,
@@ -28,20 +29,21 @@ export default async function StatusPage({
   const tnav = await getTranslations("nav");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16">
-      <div className="py-8">
-        <Breadcrumb items={[tnav("status")]} homeLabel={tnav("home")} />
-        <div className="mt-4 max-w-2xl">
-          <Eyebrow icon="📍">{t("badge")}</Eyebrow>
-          <h1 className="mt-3 font-serif text-3xl font-bold text-navy-900 md:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-            {t("subtitle")}
-          </p>
-        </div>
+    <div className="pb-16">
+      <PageHero
+        image={PHOTOS.heroStatus}
+        alt="Danau Toba dengan perbukitan dan seseorang berdiri di tepi bukit"
+        eyebrow={t("badge")}
+        eyebrowIcon="📍"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        breadcrumb={[tnav("status")]}
+        homeLabel={tnav("home")}
+        imagePosition="object-[center_68%]"
+      />
+      <div className="mx-auto max-w-6xl px-4 pt-10">
+        <StatusLookup initialQuery={cleanQuery} />
       </div>
-      <StatusLookup initialQuery={cleanQuery} />
     </div>
   );
 }

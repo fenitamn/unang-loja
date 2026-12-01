@@ -5,7 +5,11 @@
  */
 export const PHOTOS = {
   hero: "/images/hero.jpg", // Panorama Danau Toba & Pulau Samosir
-  heroToba: "/images/hero-toba.jpg", // Foto Danau Toba untuk hero full-width
+  heroToba: "/images/hero-toba.jpg", // Hero beranda: Danau Toba saat matahari terbenam
+  heroLayanan: "/images/hero-layanan.jpg", // Hero layanan & tarif
+  heroWisata: "/images/hero-wisata.jpg", // Hero destinasi wisata
+  heroPemandu: "/images/hero-pemandu.jpg", // Hero profil pemandu
+  heroStatus: "/images/hero-status.jpg", // Hero status resi, bantuan & ulasan
   rumahBolon: "/images/rumah-bolon.jpg", // Rumah adat Batak Toba
   tuktuk: "/images/tuktuk.jpg", // Pemandangan dari hotel, Tuk Tuk (Carolina Hotel)
   tuktukLake: "/images/tuktuk-lake.jpg", // Tuk Tuk dilihat dari danau

@@ -2,10 +2,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatIDR, getGuide, type Guide } from "@/lib/data";
 import GuideDirectory from "@/components/GuideDirectory";
+import PageHero from "@/components/PageHero";
 import { listGuides } from "@/lib/store";
 import { requireUserPage } from "@/lib/auth";
+import { PHOTOS } from "@/lib/images";
 import {
-  Breadcrumb,
   DividerIcon,
   Eyebrow,
   SectionTitle,
@@ -50,90 +51,70 @@ export default async function PemanduPage({
   return (
     <div className="pb-16">
       {/* ================= HERO ================= */}
-      <section className="relative overflow-hidden border-b border-line bg-cream-deep">
-        {/* Ornamen gorga samar di latar */}
-        <svg
-          className="pointer-events-none absolute -right-16 top-6 h-64 w-64 text-gold-500/15"
-          viewBox="0 0 200 200"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="6"
-          aria-hidden="true"
-        >
-          <circle cx="100" cy="100" r="86" strokeDasharray="8 10" />
-          <circle cx="100" cy="100" r="54" />
-          <circle cx="100" cy="100" r="22" />
-          <path d="M100 14v172M14 100h172" strokeDasharray="10 14" />
-        </svg>
-
-        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8">
-          <Breadcrumb items={[tnav("guides")]} homeLabel={tnav("home")} />
-
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start">
-            <div className="max-w-2xl">
-              <Eyebrow icon="✓">{t("eyebrow")}</Eyebrow>
-              <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-navy-900 md:text-[40px] md:leading-[1.1]">
-                {t("title")}
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-                {t("subtitle")}
-              </p>
-
-              {/* Strip kepercayaan 4 pilar */}
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {(["0", "1", "2", "3"] as const).map((i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-2.5 rounded-lg border border-line bg-white/80 p-3"
-                  >
-                    <span
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-50 text-sm"
-                      aria-hidden="true"
-                    >
-                      {TRUST_ICONS[Number(i)]}
-                    </span>
-                    <span>
-                      <span className="block text-[11px] font-bold text-navy-900">
-                        {t(`trust.${i}.title`)}
-                      </span>
-                      <span className="block text-[10.5px] leading-snug text-ink-soft">
-                        {t(`trust.${i}.desc`)}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Kartu promo bundling */}
-            <aside className="rounded-xl border border-gold-200 bg-white p-5 shadow-toba">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-gold-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-gold-700">
-                  🎒 {t("promo.badge")}
-                </span>
-                <span className="text-[11px] font-bold text-brand-600">
-                  {t("promo.saving")}
-                </span>
-              </div>
-              <h2 className="mt-3 font-serif text-lg font-bold leading-snug text-navy-900">
-                {t("promo.title")}
-              </h2>
-              <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">
-                {t("promo.desc")}
-              </p>
-              <p className="mt-3 font-serif text-xl font-bold text-brand-600">
-                {t("cta.comboPrice")}
-              </p>
-              <Link
-                href="/pesan"
-                className="mt-3 block rounded-lg bg-brand-600 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-brand-700"
+      <PageHero
+        image={PHOTOS.heroPemandu}
+        alt="Perahu di Danau Toba dengan perbukitan hijau"
+        eyebrow={t("eyebrow")}
+        eyebrowIcon="✓"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        breadcrumb={[tnav("guides")]}
+        homeLabel={tnav("home")}
+      >
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start">
+          {/* Strip kepercayaan 4 pilar */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(["0", "1", "2", "3"] as const).map((i) => (
+              <div
+                key={i}
+                className="flex items-start gap-2.5 rounded-lg border border-white/40 bg-white/90 p-3 shadow-sm backdrop-blur-sm"
               >
-                {t("cta.primary")}
-              </Link>
-            </aside>
+                <span
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-50 text-sm"
+                  aria-hidden="true"
+                >
+                  {TRUST_ICONS[Number(i)]}
+                </span>
+                <span>
+                  <span className="block text-[11px] font-bold text-navy-900">
+                    {t(`trust.${i}.title`)}
+                  </span>
+                  <span className="block text-[10.5px] leading-snug text-ink-soft">
+                    {t(`trust.${i}.desc`)}
+                  </span>
+                </span>
+              </div>
+            ))}
           </div>
+
+          {/* Kartu promo bundling */}
+          <aside className="rounded-xl border border-gold-200 bg-white/95 p-5 shadow-xl backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-gold-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-gold-700">
+                🎒 {t("promo.badge")}
+              </span>
+              <span className="text-[11px] font-bold text-brand-600">
+                {t("promo.saving")}
+              </span>
+            </div>
+            <h2 className="mt-3 font-serif text-lg font-bold leading-snug text-navy-900">
+              {t("promo.title")}
+            </h2>
+            <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">
+              {t("promo.desc")}
+            </p>
+            <p className="mt-3 font-serif text-xl font-bold text-brand-600">
+              {t("cta.comboPrice")}
+            </p>
+            <Link
+              href="/pesan"
+              className="mt-3 block rounded-lg bg-brand-600 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-brand-700"
+            >
+              {t("cta.primary")}
+            </Link>
+          </aside>
         </div>
-      </section>
+      </PageHero>
 
       {/* ================= FILTER + DIREKTORI ================= */}
       <div className="mx-auto max-w-6xl px-4">

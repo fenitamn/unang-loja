@@ -21,6 +21,10 @@ Detail lisensi lengkap tiap file dapat dilihat pada halaman file-nya
 | File | Keterangan |
 |---|---|
 | hero-toba.jpg | Gambar referensi Danau Toba yang diberikan pemilik proyek untuk hero beranda. |
+| hero-layanan.jpg | Gambar referensi Danau Toba untuk hero Layanan & Tarif. |
+| hero-wisata.jpg | Gambar referensi Pulau Samosir untuk hero Destinasi Wisata. |
+| hero-pemandu.jpg | Gambar referensi perahu Danau Toba untuk hero Profil Pemandu. |
+| hero-status.jpg | Gambar referensi Danau Toba untuk hero Status Resi, Bantuan & Ulasan. |
 
 Foto digunakan untuk keperluan prototipe/demo website UNANG LOJA.
 Untuk produksi komersial, periksa kembali lisensi masing-masing file
