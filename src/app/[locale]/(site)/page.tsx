@@ -51,14 +51,13 @@ export default async function HomePage({
           quality={90}
           className="object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-navy-950/55" />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/75 to-navy-950/25"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/80 via-navy-950/50 to-navy-950/25 md:from-navy-950/65 md:via-navy-950/30 md:to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/20"
+          className="absolute inset-0 bg-gradient-to-t from-navy-950/35 via-transparent to-transparent"
         />
 
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 md:pb-14 md:pt-16">
@@ -66,10 +65,10 @@ export default async function HomePage({
             <Eyebrow tone="outline" icon="🌴">
               {t("eyebrow")}
             </Eyebrow>
-            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.12] text-white drop-shadow-sm md:text-5xl lg:text-[56px]">
+            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.12] text-white drop-shadow-md md:text-5xl lg:text-[56px]">
               {t("heroTitle")}
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 md:text-[15px]">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/90 drop-shadow-sm md:text-[15px]">
               {t("heroSubtitle")}
             </p>
             <div className="mt-6">

@@ -1,9 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import DestinationCard from "@/components/DestinationCard";
-import { Breadcrumb, Eyebrow } from "@/components/ui";
+import PageHero from "@/components/PageHero";
+import { Eyebrow } from "@/components/ui";
 import { DESTINATIONS } from "@/lib/destinations";
 import { requireUserPage } from "@/lib/auth";
+import { PHOTOS } from "@/lib/images";
 
 export default async function WisataPage({
   params,
@@ -19,28 +21,21 @@ export default async function WisataPage({
 
   return (
     <div className="pb-16">
-      <section className="relative overflow-hidden border-b border-line bg-cream-deep">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-gold-100 blur-3xl"
-        />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-8">
-          <Breadcrumb items={[tnav("wisata")]} homeLabel={tnav("home")} />
-          <div className="mt-5 max-w-3xl">
-            <Eyebrow icon="📍">{t("eyebrow")}</Eyebrow>
-            <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-navy-900 md:text-[40px] md:leading-[1.1]">
-              {t("title", { count: DESTINATIONS.length })}
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-              {t("subtitle")}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-gold-200 bg-white px-3 py-1.5 text-[11px] font-bold text-gold-700">
-              <span aria-hidden="true">✦</span>
-              {t("count", { count: DESTINATIONS.length })}
-            </span>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        image={PHOTOS.heroWisata}
+        alt="Pemandangan udara Pulau Samosir dan Danau Toba"
+        eyebrow={t("eyebrow")}
+        eyebrowIcon="📍"
+        title={t("title", { count: DESTINATIONS.length })}
+        subtitle={t("subtitle")}
+        breadcrumb={[tnav("wisata")]}
+        homeLabel={tnav("home")}
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/90 px-3 py-1.5 text-[11px] font-bold text-gold-700 shadow-sm backdrop-blur-sm">
+          <span aria-hidden="true">✦</span>
+          {t("count", { count: DESTINATIONS.length })}
+        </span>
+      </PageHero>
 
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import PageHero from "@/components/PageHero";
 import ServiceTabs from "@/components/ServiceTabs";
-import { Breadcrumb, Eyebrow, SectionTitle } from "@/components/ui";
+import { Eyebrow, SectionTitle } from "@/components/ui";
 import { requireUserPage } from "@/lib/auth";
+import { PHOTOS } from "@/lib/images";
 
 export default async function LayananPage({
   params,
@@ -18,33 +20,32 @@ export default async function LayananPage({
   const tc = await getTranslations("common");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16">
-      {/* Kepala halaman */}
-      <div className="py-8">
-        <Breadcrumb items={[tnav("services")]} homeLabel={tnav("home")} />
-        <div className="mt-4 max-w-2xl">
-          <Eyebrow icon="✦">{t("eyebrow")}</Eyebrow>
-          <h1 className="mt-3 font-serif text-3xl font-bold text-navy-900 md:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-            {t("subtitle")}
-          </p>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
+    <div className="pb-16">
+      <PageHero
+        image={PHOTOS.heroLayanan}
+        alt="Danau Toba biru dengan pulau kecil dan perbukitan hijau"
+        eyebrow={t("eyebrow")}
+        eyebrowIcon="✦"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        breadcrumb={[tnav("services")]}
+        homeLabel={tnav("home")}
+      >
+        <div className="flex flex-wrap gap-2">
           {(["0", "1", "2"] as const).map((i) => (
             <span
               key={i}
-              className="inline-flex items-center gap-1.5 rounded-full border border-gold-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-navy-800"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-navy-800 shadow-sm backdrop-blur-sm"
             >
               <span className="text-gold-600" aria-hidden="true">✓</span>
               {t(`trust.${i}`)}
             </span>
           ))}
         </div>
-      </div>
+      </PageHero>
 
-      <ServiceTabs />
+      <div className="mx-auto max-w-6xl px-4 pt-10">
+        <ServiceTabs />
 
       {/* Fitur Frame 4 yang kini tersedia di pemesanan */}
       <section className="mt-14 overflow-hidden rounded-2xl border border-line bg-white">
@@ -193,6 +194,7 @@ export default async function LayananPage({
           </Link>
         </aside>
       </section>
+      </div>
     </div>
   );
 }

@@ -91,16 +91,26 @@ export function DividerIcon({ className = "" }: { className?: string }) {
 export function Breadcrumb({
   items,
   homeLabel = "Beranda",
+  tone = "default",
 }: {
   items: string[];
   homeLabel?: string;
+  tone?: "default" | "light";
 }) {
+  const isLight = tone === "light";
   return (
     <nav
-      className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft"
+      className={`flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] ${
+        isLight ? "text-white/75 drop-shadow-sm" : "text-ink-soft"
+      }`}
       aria-label="Breadcrumb"
     >
-      <LocaleLink href="/" className="flex items-center gap-1.5 hover:text-navy-800">
+      <LocaleLink
+        href="/"
+        className={`flex items-center gap-1.5 ${
+          isLight ? "hover:text-white" : "hover:text-navy-800"
+        }`}
+      >
         <svg
           viewBox="0 0 24 24"
           className="h-3.5 w-3.5"
@@ -118,8 +128,18 @@ export function Breadcrumb({
       </LocaleLink>
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-2">
-          <span className="text-navy-200">/</span>
-          <span className={i === items.length - 1 ? "text-navy-800" : ""}>{item}</span>
+          <span className={isLight ? "text-white/40" : "text-navy-200"}>/</span>
+          <span
+            className={
+              i === items.length - 1
+                ? isLight
+                  ? "text-white"
+                  : "text-navy-800"
+                : ""
+            }
+          >
+            {item}
+          </span>
         </span>
       ))}
     </nav>

@@ -1,7 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import PageHero from "@/components/PageHero";
 import RatingForm from "@/components/RatingForm";
-import { Breadcrumb, Eyebrow, SectionTitle, StarRow } from "@/components/ui";
+import { SectionTitle, StarRow } from "@/components/ui";
 import { requireUserPage } from "@/lib/auth";
+import { PHOTOS } from "@/lib/images";
 
 export default async function HelpPage({
   params,
@@ -16,22 +18,21 @@ export default async function HelpPage({
   const tc = await getTranslations("common");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16">
-      {/* Kepala halaman */}
-      <div className="py-8">
-        <Breadcrumb items={[tnav("help")]} homeLabel={tnav("home")} />
-        <div className="mt-4 max-w-2xl">
-          <Eyebrow icon="✦">{t("faqTitle")}</Eyebrow>
-          <h1 className="mt-3 font-serif text-3xl font-bold text-navy-900 md:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft md:text-base">
-            {t("subtitle")}
-          </p>
-        </div>
-      </div>
+    <div className="pb-16">
+      <PageHero
+        image={PHOTOS.heroStatus}
+        alt="Danau Toba dengan perbukitan dan seseorang berdiri di tepi bukit"
+        eyebrow={t("faqTitle")}
+        eyebrowIcon="✦"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        breadcrumb={[tnav("help")]}
+        homeLabel={tnav("home")}
+        imagePosition="object-[center_68%]"
+      />
 
-      <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
+      <div className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         {/* FAQ */}
         <section>
           <SectionTitle>{t("faqTitle")}</SectionTitle>
@@ -83,6 +84,7 @@ export default async function HelpPage({
             <RatingForm />
           </section>
         </aside>
+        </div>
       </div>
     </div>
   );
