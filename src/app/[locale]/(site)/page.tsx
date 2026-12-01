@@ -41,69 +41,51 @@ export default async function HomePage({
   return (
     <div>
       {/* Hero + widget */}
-      <section className="relative overflow-hidden bg-cream">
+      <section className="relative isolate overflow-hidden bg-navy-950">
+        <Image
+          src={PHOTOS.heroToba}
+          alt="Panorama Danau Toba saat matahari terbenam"
+          fill
+          priority
+          sizes="100vw"
+          quality={90}
+          className="object-cover object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-navy-950/55" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-gold-100 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/75 to-navy-950/25"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-lake-100 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/20"
         />
-        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-9 md:pt-12">
-          <div className="grid items-start gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
-            <div>
-              <Eyebrow icon="🌴">{t("eyebrow")}</Eyebrow>
-              <h1 className="mt-4 max-w-xl font-serif text-4xl font-bold leading-[1.12] text-navy-900 md:text-5xl lg:text-[52px]">
-                {t("heroTitle")}
-              </h1>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft md:text-[15px]">
-                {t("heroSubtitle")}
-              </p>
-              <div className="mt-6">
-                <WidgetTabs />
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <StarRow value={5} />
-                <span className="text-[11px] font-semibold text-navy-800">
-                  {t("testimonials.ratingLabel")}
-                </span>
-                <span className="text-[10px] text-ink-soft">· {t("heroRatingNote")}</span>
-              </div>
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 md:pb-14 md:pt-16">
+          <div className="max-w-2xl">
+            <Eyebrow tone="outline" icon="🌴">
+              {t("eyebrow")}
+            </Eyebrow>
+            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.12] text-white drop-shadow-sm md:text-5xl lg:text-[56px]">
+              {t("heroTitle")}
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 md:text-[15px]">
+              {t("heroSubtitle")}
+            </p>
+            <div className="mt-6">
+              <WidgetTabs />
             </div>
-
-            <div className="relative lg:pt-5">
-              <div className="relative h-[280px] w-full overflow-hidden rounded-2xl border border-line shadow-xl shadow-navy-900/10 md:h-[360px]">
-                <Image
-                  src={PHOTOS.hero}
-                  alt="Panorama Danau Toba dan Pulau Samosir"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-white">
-                  <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-gold-200">
-                      {t("heroImage.eyebrow")}
-                    </p>
-                    <p className="mt-1 font-serif text-lg font-bold leading-tight">
-                      {t("heroImage.title")}
-                    </p>
-                    <p className="mt-0.5 text-[10px] text-white/80">{t("heroImage.desc")}</p>
-                  </div>
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/30 bg-white/15 text-lg backdrop-blur">
-                    🛶
-                  </span>
-                </div>
-              </div>
-
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <StarRow value={5} />
+              <span className="text-[11px] font-semibold text-white">
+                {t("testimonials.ratingLabel")}
+              </span>
+              <span className="text-[10px] text-white/70">· {t("heroRatingNote")}</span>
             </div>
           </div>
 
           {/* Trust strip */}
-          <div className="mt-12 grid gap-0 overflow-hidden rounded-xl border border-line bg-white sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-0 overflow-hidden rounded-xl border border-white/15 bg-white/95 shadow-xl backdrop-blur sm:grid-cols-2 lg:grid-cols-4 lg:mt-12">
             {(["0", "1", "2", "3"] as const).map((i) => (
               <div
                 key={i}

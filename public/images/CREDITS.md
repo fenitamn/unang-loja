@@ -16,6 +16,12 @@ Detail lisensi lengkap tiap file dapat dilihat pada halaman file-nya
 | tortor.jpg | Tari tor-tor masyarakat batak toba | commons.wikimedia.org/wiki/File:Tari_tor-tor_masyarakat_batak_toba.jpg |
 | koper-aman.jpg | Suitcases 02 | commons.wikimedia.org/wiki/File:Suitcases_02.jpg |
 
+## Foto hero tambahan
+
+| File | Keterangan |
+|---|---|
+| hero-toba.jpg | Gambar referensi Danau Toba yang diberikan pemilik proyek untuk hero beranda. |
+
 Foto digunakan untuk keperluan prototipe/demo website UNANG LOJA.
 Untuk produksi komersial, periksa kembali lisensi masing-masing file
 (beberapa memerlukan atribusi pembuat pada halaman filenya).
