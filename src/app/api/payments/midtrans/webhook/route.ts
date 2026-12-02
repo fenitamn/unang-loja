@@ -36,6 +36,11 @@ export async function POST(req: NextRequest) {
   });
 
   if (!valid) {
+    console.warn("[midtrans:webhook] signature mismatch", {
+      orderId,
+      statusCode,
+      grossAmount,
+    });
     return NextResponse.json({ error: "Signature tidak valid." }, { status: 403 });
   }
 

@@ -13,6 +13,10 @@ export function midtransServerKey(): string {
   return process.env.MIDTRANS_SERVER_KEY?.trim() || "";
 }
 
+export function midtransSignatureKey(): string {
+  return process.env.MIDTRANS_SIGNATURE_KEY?.trim() || "";
+}
+
 export function midtransClientKey(): string {
   return (
     process.env.MIDTRANS_CLIENT_KEY?.trim() ||
@@ -203,16 +207,37 @@ export async function getMidtransStatus(orderId: string): Promise<MidtransStatus
   };
 }
 
-/** Verifikasi signature webhook Midtrans (SHA-512). */
+/** Verifikasi signature webhook Midtrans (SHA-512) menggunakan Signature Secret Key atau Server Key. */
 export function verifyMidtransSignature(params: {
   orderId: string;
   statusCode: string;
   grossAmount: string;
   signatureKey: string;
 }): boolean {
-  const serverKey = midtransServerKey();
-  if (!serverKey || !params.signatureKey) return false;
-  const raw = `${params.orderId}${params.statusCode}${params.grossAmount}${serverKey}`;
-  const expected = crypto.createHash("sha512").update(raw).digest("hex");
-  return expected === params.signatureKey;
+  if (!params.signatureKey) return false;
+  const candidateKeys = [midtransSignatureKey(), midtransServerKey()].filter(Boolean);
+  if (candidateKeys.length === 0) return false;
+
+  const amounts = Array.from(
+    new Set([
+      params.grossAmount,
+      Number.isFinite(Number(params.grossAmount))
+        ? Number(params.grossAmount).toFixed(2)
+        : params.grossAmount,
+      Number.isFinite(Number(params.grossAmount))
+        ? String(Math.round(Number(params.grossAmount)))
+        : params.grossAmount,
+    ]),
+  );
+
+  for (const key of candidateKeys) {
+    for (const amt of amounts) {
+      const raw = `${params.orderId}${params.statusCode}${amt}${key}`;
+      const expected = crypto.createHash("sha512").update(raw).digest("hex");
+      if (expected === params.signatureKey) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
