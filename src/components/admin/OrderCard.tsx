@@ -218,22 +218,40 @@ export default function OrderCard({
                 ))}
               </select>
             </label>
-            <label className="block">
+            <div className="block">
               <span className="mb-1 block text-[9px] font-bold uppercase tracking-wide text-ink-soft">
                 Pembayaran
               </span>
-              <select
-                value={payment}
-                onChange={(e) => setPayment(e.target.value as OrderRecord["payment_status"])}
-                className="w-full rounded-lg border border-line bg-white px-2.5 py-2 text-[11px] text-ink outline-none focus:border-navy-700"
-              >
-                {Object.entries(PAYMENT_LABEL).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              {order.payment_method === "qris" ? (
+                <div
+                  className={`rounded-lg border px-2.5 py-2 text-[11px] font-semibold ${
+                    order.payment_status === "PAID"
+                      ? "border-green-300 bg-green-50 text-green-800"
+                      : order.payment_status === "REJECTED"
+                        ? "border-red-200 bg-red-50 text-red-700"
+                        : "border-amber-200 bg-amber-50 text-amber-800"
+                  }`}
+                >
+                  {order.payment_status === "PAID"
+                    ? "✓ Pembayaran Berhasil (Otomatis via Midtrans QRIS)"
+                    : order.payment_status === "REJECTED"
+                      ? "QRIS Kedaluwarsa / Ditolak"
+                      : "Menunggu Pembayaran QRIS (Verifikasi Otomatis)"}
+                </div>
+              ) : (
+                <select
+                  value={payment}
+                  onChange={(e) => setPayment(e.target.value as OrderRecord["payment_status"])}
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-2 text-[11px] text-ink outline-none focus:border-navy-700"
+                >
+                  {Object.entries(PAYMENT_LABEL).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
             <label className="block">
               <span className="mb-1 block text-[9px] font-bold uppercase tracking-wide text-ink-soft">
                 Pemandu
