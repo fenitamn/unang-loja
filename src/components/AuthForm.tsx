@@ -76,7 +76,7 @@ export default function AuthForm({ mode, next = null }: { mode: Mode; next?: str
   }
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-white shadow-toba lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="grid overflow-hidden rounded-2xl border border-line bg-white shadow-2xl shadow-navy-950/20 lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy-950 p-8 text-white lg:flex">
         <div
           aria-hidden="true"
