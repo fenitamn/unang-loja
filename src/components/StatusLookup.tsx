@@ -6,6 +6,7 @@ import { formatIDR, normalizeResi, type ServiceKey } from "@/lib/data";
 import { Eyebrow } from "@/components/ui";
 
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  qris: "QRIS",
   bca: "Transfer BCA",
   bsi: "Transfer BSI",
   gopay: "GoPay",

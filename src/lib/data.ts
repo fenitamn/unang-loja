@@ -10,7 +10,7 @@ export type ServiceKey =
 
 export type MysteryTheme = "situs" | "senja";
 
-export type PaymentMethodKey = "bca" | "bsi" | "gopay" | "ovo" | "dana";
+export type PaymentMethodKey = "qris" | "bca" | "bsi" | "gopay" | "ovo" | "dana";
 
 export type ZoneKey = "dekat" | "lintas";
 
@@ -22,8 +22,8 @@ export interface Service {
 }
 
 export const SERVICES: Service[] = [
-  { key: "pemanduan", price: 300_000, unit: "perBooking", emoji: "🧭" },
-  { key: "penitipan", price: 25_000, unit: "perSuitcaseDay", emoji: "🧳" },
+  { key: "pemanduan", price: 1_000, unit: "perBooking", emoji: "🧭" },
+  { key: "penitipan", price: 1_000, unit: "perSuitcaseDay", emoji: "🧳" },
   { key: "antarDekat", price: 75_000, unit: "perTrip", emoji: "🛺" },
   { key: "antarLintas", price: 150_000, unit: "perTrip", emoji: "🚗" },
   { key: "fleksibel", price: 350_000, unit: "perBooking", emoji: "🌊" },
@@ -90,6 +90,7 @@ export const PAYMENT_METHODS: Record<
   PaymentMethodKey,
   { account: string; emoji: string }
 > = {
+  qris: { account: "NMID ID1026651097291", emoji: "📲" },
   bca: { account: paymentAccount(process.env.NEXT_PUBLIC_BCA_ACCOUNT), emoji: "🏦" },
   bsi: { account: paymentAccount(process.env.NEXT_PUBLIC_BSI_ACCOUNT), emoji: "🏦" },
   gopay: { account: paymentAccount(process.env.NEXT_PUBLIC_GOPAY_ACCOUNT), emoji: "📱" },

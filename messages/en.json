@@ -806,6 +806,7 @@
       "method": "Payment method",
       "chooseMethod": "Choose a payment method",
       "methods": {
+        "qris": "QRIS (Auto Amount)",
         "bca": "BCA Bank Transfer",
         "bsi": "BSI Bank Transfer",
         "gopay": "GoPay e-wallet",

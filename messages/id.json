@@ -806,6 +806,7 @@
       "method": "Metode pembayaran",
       "chooseMethod": "Pilih metode pembayaran",
       "methods": {
+        "qris": "QRIS (Nominal Otomatis)",
         "bca": "Transfer Bank BCA",
         "bsi": "Transfer Bank BSI",
         "gopay": "Dompet digital GoPay",
