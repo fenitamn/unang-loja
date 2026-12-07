@@ -148,7 +148,7 @@ export function safeNextPath(value: string | null | undefined): string | null {
     if (url.origin !== base || !url.pathname.startsWith("/")) return null;
     if (url.pathname.startsWith("/api/")) return null;
     // Jangan kembali ke halaman autentikasi (mencegah redirect loop).
-    if (/\/(?:masuk|daftar|lupa-sandi)(?:\/|$)/.test(url.pathname)) return null;
+    if (/\/(?:login|masuk|daftar|lupa-sandi)(?:\/|$)/.test(url.pathname)) return null;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;
@@ -158,18 +158,18 @@ export function safeNextPath(value: string | null | undefined): string | null {
 export async function requireAdminPage(locale: string): Promise<SessionUser> {
   const user = await getSession();
   if (!user) redirect(`/${locale}/admin`);
-  if (user.role !== "admin") redirect(`/${locale}/masuk?error=admin-only`);
+  if (user.role !== "admin") redirect(`/${locale}/login?error=admin-only`);
   return user;
 }
 
-/** Semua halaman situs pelanggan wajib login (customer maupun admin). */
+/** Halaman akun pelanggan wajib login (customer maupun admin). */
 export async function requireUserPage(
   locale: string,
   nextPath = `/${locale}`,
 ): Promise<SessionUser> {
   const user = await getSession();
   if (!user) {
-    redirect(`/${locale}/masuk?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/${locale}/login?next=${encodeURIComponent(nextPath)}`);
   }
   return user;
 }

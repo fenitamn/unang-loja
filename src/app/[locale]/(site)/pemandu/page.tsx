@@ -4,7 +4,6 @@ import { formatIDR, getGuide, type Guide } from "@/lib/data";
 import GuideDirectory from "@/components/GuideDirectory";
 import PageHero from "@/components/PageHero";
 import { listGuides } from "@/lib/store";
-import { requireUserPage } from "@/lib/auth";
 import { PHOTOS } from "@/lib/images";
 import {
   DividerIcon,
@@ -24,7 +23,6 @@ export default async function PemanduPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireUserPage(locale, `/${locale}/pemandu`);
 
   const t = await getTranslations("guides");
   const tnav = await getTranslations("nav");

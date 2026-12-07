@@ -1,12 +1,10 @@
-import { headers } from "next/headers";
 import { setRequestLocale } from "next-intl/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import { requireUserPage, safeNextPath } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 
-// Header dan guard sesi membaca cookie, jadi seluruh halaman situs dirender
-// dinamis. Guard di layout ini melindungi semua halaman pelanggan sekaligus.
+// Header membaca cookie sesi agar tampil dinamis untuk tamu maupun pengguna masuk.
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({
@@ -19,15 +17,11 @@ export default async function SiteLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // Proxy meneruskan pathname asli agar pengguna kembali ke halaman yang
-  // dituju setelah berhasil masuk.
-  const requestedPath = (await headers()).get("x-ul-pathname");
-  const nextPath = safeNextPath(requestedPath) ?? `/${locale}`;
-  const user = await requireUserPage(locale, nextPath);
+  const user = await getSession();
 
   return (
     <>
-      <Header user={{ name: user.name, role: user.role }} />
+      <Header user={user ? { name: user.name, role: user.role } : null} />
       <main className="flex-1">{children}</main>
       <WhatsAppFloat />
       <Footer />

@@ -3,7 +3,6 @@ import { Link } from "@/i18n/navigation";
 import PageHero from "@/components/PageHero";
 import ServiceTabs from "@/components/ServiceTabs";
 import { Eyebrow, SectionTitle } from "@/components/ui";
-import { requireUserPage } from "@/lib/auth";
 import { PHOTOS } from "@/lib/images";
 
 export default async function LayananPage({
@@ -13,7 +12,6 @@ export default async function LayananPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireUserPage(locale, `/${locale}/layanan`);
 
   const t = await getTranslations("services");
   const tnav = await getTranslations("nav");

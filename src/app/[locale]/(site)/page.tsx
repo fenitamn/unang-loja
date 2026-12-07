@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { SERVICES, formatIDR } from "@/lib/data";
 import { PHOTOS, SERVICE_PHOTO } from "@/lib/images";
 import { listReviews } from "@/lib/store";
-import { requireUserPage } from "@/lib/auth";
 import WidgetTabs from "@/components/WidgetTabs";
 import DestinationCard from "@/components/DestinationCard";
 import { DESTINATIONS } from "@/lib/destinations";
@@ -17,7 +16,6 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireUserPage(locale, `/${locale}`);
 
   const t = await getTranslations("home");
   const ts = await getTranslations("services");

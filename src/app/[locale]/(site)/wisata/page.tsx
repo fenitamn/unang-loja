@@ -4,7 +4,6 @@ import DestinationCard from "@/components/DestinationCard";
 import PageHero from "@/components/PageHero";
 import { Eyebrow } from "@/components/ui";
 import { DESTINATIONS } from "@/lib/destinations";
-import { requireUserPage } from "@/lib/auth";
 import { PHOTOS } from "@/lib/images";
 
 export default async function WisataPage({
@@ -14,7 +13,6 @@ export default async function WisataPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireUserPage(locale, `/${locale}/wisata`);
 
   const t = await getTranslations("wisata");
   const tnav = await getTranslations("nav");

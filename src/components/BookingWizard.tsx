@@ -493,7 +493,7 @@ export default function BookingWizard({
       });
       if (res.status === 401) {
         window.location.assign(
-          `/${locale}/masuk?next=${encodeURIComponent(
+          `/${locale}/login?next=${encodeURIComponent(
             window.location.pathname + window.location.search,
           )}`,
         );

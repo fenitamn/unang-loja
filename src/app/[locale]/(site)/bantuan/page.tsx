@@ -2,7 +2,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import PageHero from "@/components/PageHero";
 import RatingForm from "@/components/RatingForm";
 import { SectionTitle, StarRow } from "@/components/ui";
-import { requireUserPage } from "@/lib/auth";
 import { PHOTOS } from "@/lib/images";
 
 export default async function HelpPage({
@@ -12,7 +11,6 @@ export default async function HelpPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireUserPage(locale, `/${locale}/bantuan`);
   const t = await getTranslations("help");
   const tnav = await getTranslations("nav");
   const tc = await getTranslations("common");

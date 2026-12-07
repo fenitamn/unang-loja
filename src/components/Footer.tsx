@@ -43,7 +43,7 @@ export default function Footer() {
               {t("about")}
             </p>
             <p className="mt-2 text-[11px] text-navy-300">
-              {t("address")} · {t("hours")}
+              {t("address")} · Operasional Penitipan: Setiap hari 08.00–20.00 WIB | Bantuan Darurat Bagasi: 24 Jam
             </p>
           </div>
 

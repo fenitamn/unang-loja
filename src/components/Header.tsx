@@ -110,9 +110,9 @@ export default function Header({ user = null }: { user?: HeaderUser }) {
             </span>
             <span className="leading-tight">
               <span className="block text-[8px] font-bold uppercase tracking-[0.14em] text-ink-soft">
-                {t("hotline")}
+                Bantuan Darurat 24 Jam
               </span>
-              <span className="block text-[10px] font-bold text-navy-900">+62 851-4318-0788</span>
+              <span className="block text-[10px] font-bold text-navy-900">Bantuan Darurat 24 Jam: +62 851-4318-0788</span>
             </span>
           </a>
 
@@ -152,7 +152,7 @@ export default function Header({ user = null }: { user?: HeaderUser }) {
             </div>
           ) : (
             <Link
-              href="/masuk"
+              href="/login"
               className="hidden rounded-lg border border-line bg-white px-3 py-2 text-[11px] font-bold text-navy-800 transition hover:border-navy-700 md:block"
             >
               {t("login")}
@@ -223,7 +223,7 @@ export default function Header({ user = null }: { user?: HeaderUser }) {
           ) : (
             <>
               <Link
-                href="/masuk"
+                href="/login"
                 onClick={() => setOpen(false)}
                 className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-navy-800 hover:bg-cream"
               >

@@ -1,10 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import BookingWizard from "@/components/BookingWizard";
 import { Breadcrumb, Eyebrow } from "@/components/ui";
-import { requireUserPage } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { listGuides, listServices } from "@/lib/store";
 
-// Halaman pemesanan membaca sesi pelanggan untuk mengisi data kontak.
+// Halaman pemesanan membaca sesi pelanggan (opsional) untuk mengisi data kontak.
 export const dynamic = "force-dynamic";
 
 export default async function BookingPage({
@@ -24,7 +24,7 @@ export default async function BookingPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const { guide, service, meeting, destination, date, suitcases } = await searchParams;
-  const user = await requireUserPage(locale, `/${locale}/pesan`);
+  const user = await getSession();
   const t = await getTranslations("booking");
   const tnav = await getTranslations("nav");
 

@@ -112,7 +112,7 @@ export default function RatingForm() {
           {error.text}{" "}
           {error.auth && (
             <Link
-              href={`/masuk?next=${encodeURIComponent("/bantuan")}`}
+              href={`/login?next=${encodeURIComponent("/bantuan")}`}
               className="underline underline-offset-2"
             >
               {t("ratingLoginCta")}
