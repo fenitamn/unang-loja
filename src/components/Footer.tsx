@@ -45,6 +45,68 @@ export default function Footer() {
             <p className="mt-2 text-[11px] text-navy-300">
               {t("address")} · Operasional Penitipan: Setiap hari 08.00–20.00 WIB | Bantuan Darurat Bagasi: 24 Jam
             </p>
+
+            <div className="mt-4">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-gold-300">
+                {t("socialTitle")}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2.5">
+                <a
+                  href="https://www.instagram.com/unangloja?evlk=bTlzMTRtYjRuZmpr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${t("instagram")} ${t("instagramHandle")}`}
+                  className="group inline-flex items-center gap-2.5 rounded-xl border border-navy-700 bg-navy-950 px-3 py-2.5 transition hover:border-gold-500 hover:bg-navy-800"
+                >
+                  <span
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" focusable="false">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-gold-200">
+                      {t("instagram")}
+                    </span>
+                    <span className="block text-xs font-bold text-white">{t("instagramHandle")}</span>
+                  </span>
+                  <span className="ml-1 text-xs text-navy-300 transition group-hover:text-gold-200" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+
+                <a
+                  href="https://wa.me/6285143180788"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${t("whatsapp")} ${t("whatsappAdmin")}`}
+                  className="group inline-flex items-center gap-2.5 rounded-xl border border-navy-700 bg-navy-950 px-3 py-2.5 transition hover:border-gold-500 hover:bg-navy-800"
+                >
+                  <span
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#25D366] text-white shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true" focusable="false">
+                      <path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2Z" />
+                      <path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.7.1-.1.3-.4.5-.6.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.6-.5-.8-.5h-.7c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.4 3.3c.2.2 2.4 3.7 5.8 5.2.8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.2-.6-.4Z" />
+                    </svg>
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-gold-200">
+                      {t("whatsapp")}
+                    </span>
+                    <span className="block text-xs font-bold text-white">{t("whatsappAdmin")}</span>
+                  </span>
+                  <span className="ml-1 text-xs text-navy-300 transition group-hover:text-gold-200" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">

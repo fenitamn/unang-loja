@@ -1279,6 +1279,11 @@
     "hotlineLabel": "24-Hour Pier Hotline",
     "secureBadge": "Protected 4-Side Seal",
     "partnerBadge": "Official DPC HPI Samosir Partner",
+    "socialTitle": "Official Social Media",
+    "instagram": "Instagram",
+    "instagramHandle": "@unangloja",
+    "whatsapp": "WhatsApp",
+    "whatsappAdmin": "Admin",
     "adminPortal": "Admin Portal"
   },
   "admin": {
