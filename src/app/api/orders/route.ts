@@ -16,11 +16,14 @@ import {
   PAYMENT_METHODS,
   SERVICES,
   generateReferralCode,
+  isMysteryTheme,
+  mysteryThemeNote,
 } from "@/lib/data";
 
 type CreateOrderBody = {
   serviceKey?: string;
   serviceLabel?: string;
+  mysteryTheme?: string | null;
   addOns?: string[];
   guideId?: string | null;
   date?: string;
@@ -99,6 +102,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Metode pembayaran wajib dipilih." }, { status: 400 });
   }
 
+  const mysteryTheme = isMysteryTheme(body.mysteryTheme) ? body.mysteryTheme : null;
+  if (serviceKey === "mystery" && !mysteryTheme) {
+    return NextResponse.json(
+      { error: "Pilih salah satu tema Mystery Tour sebelum membuat pesanan." },
+      { status: 400 },
+    );
+  }
+
   const proof = typeof body.paymentProof === "string" ? body.paymentProof : null;
   if (proof && (!/^data:image\/(png|jpe?g|webp);base64,/i.test(proof) || proof.length > 3_200_000)) {
     return NextResponse.json(
@@ -148,6 +159,19 @@ export async function POST(req: NextRequest) {
         ? await getOrderByReferralCode(appliedReferral)
         : null;
 
+    const clientNotes = body.notes ? clean(body.notes, 850) : "";
+    const orderNotes =
+      [
+        serviceKey === "mystery" && mysteryTheme
+          ? mysteryThemeNote(mysteryTheme)
+          : "",
+        clientNotes,
+        validReferral ? `Referral: ${validReferral.kode_referral} (-10%)` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ")
+        .slice(0, 1000) || null;
+
     const order = await createOrder({
       resi,
       customer_id: user.id,
@@ -158,12 +182,7 @@ export async function POST(req: NextRequest) {
       zone: body.zone ? clean(body.zone, 20) : null,
       suitcases: Math.max(1, Math.min(50, Math.round(Number(body.suitcases) || 1))),
       participants: Math.max(1, Math.min(50, Math.round(Number(body.participants) || 1))),
-      notes: [
-        body.notes ? clean(body.notes, 900) : "",
-        validReferral ? `Referral: ${validReferral.kode_referral} (-10%)` : "",
-      ]
-        .filter(Boolean)
-        .join(" | ") || null,
+      notes: orderNotes,
       name: clean(user.name, 120),
       phone,
       email: user.email ? clean(user.email, 160) : null,

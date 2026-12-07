@@ -14,6 +14,7 @@ import {
   serviceLabel,
   statusProgress,
 } from "@/lib/admin-ui";
+import { extractMysteryTheme } from "@/lib/data";
 import { requireCustomerPage } from "@/lib/auth";
 import { getOrderByResi, listGuides, listReviews, updateOrder } from "@/lib/store";
 
@@ -44,6 +45,7 @@ export default async function AccountOrderPage({
   setRequestLocale(locale);
   const user = await requireCustomerPage(locale, `/${locale}/akun/pesanan/${resi}`);
   const t = await getTranslations("account");
+  const ts = await getTranslations("services");
 
   const order = await getOrderByResi(decodeURIComponent(resi));
   const isOwner =
@@ -64,6 +66,7 @@ export default async function AccountOrderPage({
     listReviews().catch(() => []),
   ]);
   const guide = order.guide_id ? guides.find((g) => g.id === order.guide_id) : null;
+  const mysteryTheme = extractMysteryTheme(order.notes);
   const myReview = reviews.find((review) => review.user_id === user.id && review.order_resi === order.resi);
   const step = statusProgress[order.status] ?? 0;
 
@@ -160,6 +163,16 @@ export default async function AccountOrderPage({
                 </dt>
                 <dd className="mt-0.5 font-semibold text-navy-900">{serviceLabel(order.service_key)}</dd>
               </div>
+              {mysteryTheme && (
+                <div>
+                  <dt className="text-[9px] font-bold uppercase tracking-wide text-ink-soft">
+                    {t("detail.mysteryTheme")}
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-gold-700">
+                    {ts(`mysteryThemes.${mysteryTheme}`)}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-[9px] font-bold uppercase tracking-wide text-ink-soft">
                   {t("detail.date")}

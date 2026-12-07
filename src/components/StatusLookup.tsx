@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { formatIDR, normalizeResi, type ServiceKey } from "@/lib/data";
+import {
+  formatIDR,
+  normalizeResi,
+  type MysteryTheme,
+  type ServiceKey,
+} from "@/lib/data";
 import { Eyebrow } from "@/components/ui";
 
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
@@ -21,6 +26,7 @@ type TrackedOrder = {
   resi: string;
   sealNo: string;
   serviceKey: ServiceKey;
+  mysteryTheme: MysteryTheme | null;
   zone?: string;
   date: string;
   owner: string;
@@ -43,6 +49,7 @@ type TrackPayload = {
   status: string;
   payment_status: string;
   service_key: string;
+  mystery_theme: string | null;
   date: string;
   meeting_point: string;
   zone: string | null;
@@ -78,6 +85,7 @@ function toTracked(o: TrackPayload): TrackedOrder {
     resi: o.resi,
     sealNo: o.seal_code ?? "",
     serviceKey: o.service_key as ServiceKey,
+    mysteryTheme: (o.mystery_theme as MysteryTheme | null) ?? null,
     zone: o.zone ?? undefined,
     date: o.date,
     owner: o.name,
@@ -251,6 +259,11 @@ export default function StatusLookup({
                   <span className="rounded-full border border-navy-700 bg-navy-800 px-3 py-1 text-[10px] font-semibold text-navy-100">
                     {paymentLabel}
                   </span>
+                  {result.mysteryTheme && (
+                    <span className="rounded-full border border-gold-500/50 bg-gold-500/15 px-3 py-1 text-[10px] font-semibold text-gold-200">
+                      {ts("mysteryThemes.label")}: {ts(`mysteryThemes.${result.mysteryTheme}`)}
+                    </span>
+                  )}
                   <span className="text-[10px] text-navy-200">{t("manualNote")}</span>
                 </div>
               </div>
@@ -565,6 +578,14 @@ export default function StatusLookup({
                     </dd>
                   </div>
                 ))}
+                {result.mysteryTheme && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-ink-soft">{ts("mysteryThemes.label")}</dt>
+                    <dd className="max-w-[170px] text-right font-semibold text-gold-700">
+                      {ts(`mysteryThemes.${result.mysteryTheme}`)}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
 

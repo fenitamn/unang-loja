@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getOrderByResi, listGuides, storeAvailable, updateOrder } from "@/lib/store";
-import { normalizeResi } from "@/lib/data";
+import { extractMysteryTheme, normalizeResi } from "@/lib/data";
 
 /** GET /api/track?resi=UL-... — data pelacakan publik (aman: tidak ada bukti bayar / kontak pribadi). */
 export async function GET(req: NextRequest) {
@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
         status: order.status,
         payment_status: order.payment_status,
         service_key: order.service_key,
+        mystery_theme: extractMysteryTheme(order.notes),
         date: order.date,
         meeting_point: order.meeting_point,
         zone: order.zone,

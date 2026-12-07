@@ -298,6 +298,14 @@
       "fleksibel": "Bundle Package",
       "mystery": "Explorer's Mystery"
     },
+    "search": {
+      "placeholder": "Search for the service you need...",
+      "clear": "Clear search",
+      "resultCount": "{count} services found",
+      "emptyTitle": "No services found",
+      "emptyDesc": "Try another keyword or clear the category filter to see all services.",
+      "reset": "Reset search"
+    },
     "items": {
       "pemanduan": {
         "name": "Half-Day Guided Tour",
@@ -359,17 +367,28 @@
         "name": "Toba Mystery Tour Package",
         "code": "PX-MYST",
         "rating": "4.9 (71 reviews)",
-        "desc": "Secret routes: Heritage Trail (historic sites) & Adventure themes). Revealed H-1 via WhatsApp.",
+        "desc": "One surprise package with two themes: Heritage Trail or Lake Sunset. The full route stays secret and is revealed H-1 via WhatsApp.",
         "bullets": [
-          "Licensed local guide & hidden-gem tickets",
-          "Access to non-commercial Samosir locations",
+          "Licensed local guide & secret-location tickets",
+          "Surprise route revealed H-1 via WhatsApp",
           "Includes 1 bag/suitcase storage per participant"
         ]
       }
     },
     "mysteryThemes": {
-      "situs": "Heritage Trail — historic sites & traditional houses",
-      "senja": "Lake Sunset — sunset spots & local legends"
+      "label": "Mystery Tour Theme",
+      "title": "Choose one theme for your surprise journey",
+      "situs": "Heritage Trail",
+      "senja": "Lake Sunset",
+      "situsTag": "History & Culture",
+      "senjaTag": "Nature & Sunset",
+      "situsDesc": "Explore historic sites, megalithic heritage, traditional houses, and Batak cultural stories across Samosir with a local guide.",
+      "senjaDesc": "Discover hills, Lake Toba panoramas, and hidden sunset spots that most travelers have not found yet.",
+      "reveal": "The full route stays secret and is revealed H-1 before departure via WhatsApp.",
+      "revealShort": "Route revealed H-1",
+      "includedGuide": "Local guide",
+      "includedStorage": "Luggage storage",
+      "themeNotSelected": "Not selected yet"
     },
     "sop": {
       "eyebrow": "International Safety SOP",
@@ -717,6 +736,7 @@
       "title": "1. Service & Drop-off Point",
       "select": "Choose the main service",
       "theme": "Choose a Mystery Tour theme",
+      "themeSelected": "Theme selected",
       "suggestions": "Suggestions for you",
       "add": "Add",
       "switch": "Switch to this bundle",
@@ -876,6 +896,7 @@
       "dropoffDesc": "Tomok Pier Hub Locker — KMP Tao Toba Ferry exit gate.",
       "destination": "Delivery Destination",
       "destinationDesc": "Your destination hotel reception.",
+      "mysteryTheme": "Mystery Tour Theme",
       "tiles": {
         "bagasi": {
           "title": "Luggage Details",
@@ -958,6 +979,7 @@
     },
     "errors": {
       "service": "Please choose a service first.",
+      "theme": "Please choose one Mystery Tour theme before continuing.",
       "date": "Please choose a service date.",
       "contact": "Please fill in your name and WhatsApp number.",
       "payment": "Please choose a payment method first.",
@@ -1378,6 +1400,7 @@
       "statusTitle": "Order status",
       "infoTitle": "Service information",
       "service": "Service",
+      "mysteryTheme": "Mystery Tour Theme",
       "date": "Date",
       "meetingPoint": "Meeting point",
       "suitcases": "Suitcases",

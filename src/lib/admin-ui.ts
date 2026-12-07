@@ -1,4 +1,4 @@
-import { formatIDR } from "@/lib/data";
+import { MYSTERY_THEME_LABEL, extractMysteryTheme, formatIDR } from "@/lib/data";
 import type { OrderRecord } from "@/lib/store";
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -98,12 +98,19 @@ export function formatDateTime(value?: string | null): string {
 
 export const rupiah = (value: number) => formatIDR(value || 0);
 
+export function orderMysteryTheme(order: OrderRecord): string | null {
+  if (order.service_key !== "mystery") return null;
+  const theme = extractMysteryTheme(order.notes);
+  return theme ? MYSTERY_THEME_LABEL[theme] : null;
+}
+
 export function orderDetail(order: OrderRecord): string {
+  let detail = `${order.participants} peserta`;
   if (order.service_key === "pemanduan" && order.participants > 0) {
-    return `${order.participants} peserta`;
+    detail = `${order.participants} peserta`;
+  } else if (order.suitcases > 0) {
+    detail = `${order.suitcases} koper${order.participants > 1 ? ` · ${order.participants} peserta` : ""}`;
   }
-  if (order.suitcases > 0) {
-    return `${order.suitcases} koper${order.participants > 1 ? ` · ${order.participants} peserta` : ""}`;
-  }
-  return `${order.participants} peserta`;
+  const theme = orderMysteryTheme(order);
+  return theme ? `${theme} · ${detail}` : detail;
 }

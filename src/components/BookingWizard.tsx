@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { Link } from "@/i18n/navigation";
@@ -20,6 +21,7 @@ import {
   type ServiceKey,
   type ZoneKey,
 } from "@/lib/data";
+import { MYSTERY_THEME_PHOTO } from "@/lib/images";
 import { Eyebrow } from "@/components/ui";
 
 type SuitcaseSize = "kabin" | "medium" | "large";
@@ -89,6 +91,8 @@ const INITIAL: FormState = {
 
 const SECTION_IDS = ["step-1", "step-2", "step-3", "step-4"] as const;
 
+const MYSTERY_THEME_KEYS = ["situs", "senja"] as const;
+
 /** Kode QR deterministik dari nomor pesanan (bukan pembayaran). */
 function QrCode({ seed }: { seed: string }) {
   const size = 21;
@@ -132,6 +136,7 @@ function QrCode({ seed }: { seed: string }) {
 export default function BookingWizard({
   initialGuideId,
   initialServiceKey,
+  initialTheme,
   initialMeetingPoint,
   initialDestination,
   initialDate,
@@ -144,6 +149,7 @@ export default function BookingWizard({
 }: {
   initialGuideId?: string;
   initialServiceKey?: string;
+  initialTheme?: string;
   initialMeetingPoint?: string;
   initialDestination?: string;
   initialDate?: string;
@@ -179,6 +185,11 @@ export default function BookingWizard({
   const initialState: FormState = {
     ...INITIAL,
     serviceKey: validInitialService ?? (initialGuide ? "pemanduan" : null),
+    theme:
+      validInitialService === "mystery" &&
+      (initialTheme === "situs" || initialTheme === "senja")
+        ? initialTheme
+        : null,
     guideId: initialGuide ? initialGuide.id : null,
     meetingPoint:
       initialMeetingPoint && MEETING_POINTS.includes(initialMeetingPoint as (typeof MEETING_POINTS)[number])
@@ -288,7 +299,14 @@ export default function BookingWizard({
       code: ts(`items.${service.key}.code`),
       qty: form.serviceKey === "penitipan" ? form.suitcases : 1,
       unit: baseUnit,
-      note: form.serviceKey === "pemanduan" && guide ? guide.name : undefined,
+      note:
+        form.serviceKey === "mystery"
+          ? form.theme
+            ? `${ts("mysteryThemes.label")}: ${ts(`mysteryThemes.${form.theme}`)}`
+            : ts("mysteryThemes.themeNotSelected")
+          : form.serviceKey === "pemanduan" && guide
+            ? guide.name
+            : undefined,
     });
 
     for (const key of form.addOns) {
@@ -323,7 +341,7 @@ export default function BookingWizard({
       });
     }
     return out;
-  }, [service, guide, guidePrice, form.serviceKey, form.addOns, form.suitcases, form.insurance, t, ts]);
+  }, [service, guide, guidePrice, form.serviceKey, form.theme, form.addOns, form.suitcases, form.insurance, t, ts]);
 
   const subtotal = useMemo(
     () => lines.reduce((sum, line) => sum + line.qty * line.unit, 0),
@@ -463,6 +481,11 @@ export default function BookingWizard({
       scrollToSection(SECTION_IDS[0]);
       return false;
     }
+    if (form.serviceKey === "mystery" && !form.theme) {
+      setError(t("errors.theme"));
+      scrollToSection(SECTION_IDS[0]);
+      return false;
+    }
     if (!form.date) {
       setError(t("errors.date"));
       scrollToSection(SECTION_IDS[0]);
@@ -524,6 +547,7 @@ export default function BookingWizard({
         body: JSON.stringify({
           serviceKey: form.serviceKey,
           serviceLabel: ts(`items.${form.serviceKey}.name`),
+          mysteryTheme: form.serviceKey === "mystery" ? form.theme : null,
           addOns: form.addOns,
           guideId: form.guideId,
           date: form.date,
@@ -854,6 +878,33 @@ export default function BookingWizard({
                 </div>
               </div>
 
+              {form.serviceKey === "mystery" && form.theme && (
+                <div className="mt-4 overflow-hidden rounded-xl border border-gold-200 bg-gold-50">
+                  <div className="flex gap-3 p-3">
+                    <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg">
+                      <Image
+                        src={MYSTERY_THEME_PHOTO[form.theme]}
+                        alt=""
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-gold-700">
+                        {t("success.mysteryTheme")}
+                      </p>
+                      <p className="mt-0.5 font-serif text-sm font-bold text-navy-900">
+                        {ts(`mysteryThemes.${form.theme}`)}
+                      </p>
+                      <p className="mt-0.5 text-[10px] leading-snug text-ink-soft">
+                        {ts("mysteryThemes.reveal")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
                 {(
                   [
@@ -1125,6 +1176,14 @@ export default function BookingWizard({
                 <dt className="text-[9px] uppercase tracking-wide text-[#6b7280]">{t("success.receipt.service")}</dt>
                 <dd className="font-semibold">{serviceLabel}</dd>
               </div>
+              {form.serviceKey === "mystery" && form.theme && (
+                <div>
+                  <dt className="text-[9px] uppercase tracking-wide text-[#6b7280]">
+                    {t("success.mysteryTheme")}
+                  </dt>
+                  <dd className="font-semibold">{ts(`mysteryThemes.${form.theme}`)}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-[9px] uppercase tracking-wide text-[#6b7280]">{t("success.receipt.route")}</dt>
                 <dd className="font-semibold">{form.meetingPoint} → {form.destination || "-"}</dd>
@@ -1303,23 +1362,96 @@ export default function BookingWizard({
             </div>
 
             {form.serviceKey === "mystery" && (
-              <div className="mt-4 rounded-xl bg-gold-50 p-4">
-                <p className="text-sm font-semibold text-navy-900">{t("step1.theme")}</p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  {(["situs", "senja"] as const).map((theme) => (
-                    <button
-                      key={theme}
-                      type="button"
-                      onClick={() => set("theme", theme)}
-                      className={`rounded-lg border-2 p-3 text-left text-sm ${
-                        form.theme === theme
-                          ? "border-gold-500 bg-white"
-                          : "border-transparent bg-white/70"
-                      }`}
-                    >
-                      {ts(`mysteryThemes.${theme}`)}
-                    </button>
-                  ))}
+              <div className="mt-4 overflow-hidden rounded-2xl border border-gold-200 bg-gradient-to-br from-gold-50 via-white to-cream p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-gold-700">
+                      {ts("mysteryThemes.label")}
+                    </p>
+                    <p className="mt-0.5 font-serif text-base font-bold text-navy-900">
+                      {t("step1.theme")}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">
+                      {ts("mysteryThemes.title")}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-navy-900 px-2.5 py-1 text-[9px] font-bold text-gold-200">
+                    {ts("mysteryThemes.revealShort")}
+                  </span>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label={t("step1.theme")}
+                  className="mt-3 grid gap-3 sm:grid-cols-2"
+                >
+                  {MYSTERY_THEME_KEYS.map((theme) => {
+                    const selected = form.theme === theme;
+                    return (
+                      <button
+                        key={theme}
+                        type="button"
+                        onClick={() => set("theme", theme)}
+                        aria-pressed={selected}
+                        className={`group overflow-hidden rounded-xl border-2 bg-white text-left transition ${
+                          selected
+                            ? "border-gold-500 shadow-lg shadow-navy-900/10"
+                            : "border-line hover:border-gold-400"
+                        }`}
+                      >
+                        <span className="relative block h-28 w-full sm:h-32">
+                          <Image
+                            src={MYSTERY_THEME_PHOTO[theme]}
+                            alt=""
+                            fill
+                            sizes="(max-width: 640px) 100vw, 280px"
+                            className="object-cover transition duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent" />
+                          <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-navy-900 backdrop-blur">
+                            {ts(`mysteryThemes.${theme}Tag`)}
+                          </span>
+                          <span
+                            className={`absolute right-2.5 top-2.5 grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${
+                              selected
+                                ? "bg-gold-500 text-navy-950"
+                                : "border border-white/70 bg-navy-950/30 text-white"
+                            }`}
+                          >
+                            {selected ? "✓" : ""}
+                          </span>
+                          <span className="absolute bottom-2 left-2.5 right-2.5 font-serif text-base font-bold text-white">
+                            {ts(`mysteryThemes.${theme}`)}
+                          </span>
+                        </span>
+                        <span className="block p-3">
+                          <span className="block text-[11px] leading-relaxed text-ink-soft">
+                            {ts(`mysteryThemes.${theme}Desc`)}
+                          </span>
+                          <span className="mt-2 flex flex-wrap gap-1.5">
+                            <span className="rounded-full bg-cream px-2 py-0.5 text-[9px] font-bold text-navy-700">
+                              ✓ {ts("mysteryThemes.includedGuide")}
+                            </span>
+                            <span className="rounded-full bg-cream px-2 py-0.5 text-[9px] font-bold text-navy-700">
+                              ✓ {ts("mysteryThemes.includedStorage")}
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-start gap-1.5 text-[10px] leading-snug text-gold-700">
+                    <span aria-hidden="true">🔒</span>
+                    {ts("mysteryThemes.reveal")}
+                  </p>
+                  {form.theme && (
+                    <p className="rounded-full bg-gold-500 px-2.5 py-1 text-[9px] font-bold text-navy-950">
+                      {t("step1.themeSelected")}: {ts(`mysteryThemes.${form.theme}`)}
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -1979,7 +2111,28 @@ export default function BookingWizard({
                   {form.suitcases} · {t(`step2.sizes.${form.suitcaseSize}.name`)}
                 </dd>
               </div>
+              {form.serviceKey === "mystery" && (
+                <div className="flex items-start justify-between gap-2">
+                  <dt className="text-ink-soft">{ts("mysteryThemes.label")}</dt>
+                  <dd
+                    className={`max-w-[170px] text-right font-semibold ${
+                      form.theme ? "text-navy-900" : "text-brand-600"
+                    }`}
+                  >
+                    {form.theme
+                      ? ts(`mysteryThemes.${form.theme}`)
+                      : ts("mysteryThemes.themeNotSelected")}
+                  </dd>
+                </div>
+              )}
             </dl>
+
+            {form.serviceKey === "mystery" && (
+              <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-snug text-gold-700">
+                <span aria-hidden="true">🔒</span>
+                {ts("mysteryThemes.revealShort")}
+              </p>
+            )}
 
             <div className="mt-3 space-y-2.5">
               {lines.length === 0 && (

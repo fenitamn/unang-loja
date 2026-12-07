@@ -298,6 +298,14 @@
       "fleksibel": "Paket Bundling",
       "mystery": "Eksplor Petualang"
     },
+    "search": {
+      "placeholder": "Cari layanan yang Anda butuhkan...",
+      "clear": "Hapus pencarian",
+      "resultCount": "{count} layanan ditemukan",
+      "emptyTitle": "Layanan tidak ditemukan",
+      "emptyDesc": "Coba kata kunci lain atau hapus filter kategori untuk melihat semua layanan.",
+      "reset": "Reset pencarian"
+    },
     "items": {
       "pemanduan": {
         "name": "Pemandu Wisata Setengah Hari",
@@ -359,17 +367,28 @@
         "name": "Paket Mystery Tour Toba",
         "code": "PX-MYST",
         "rating": "4.9 (71 ulasan)",
-        "desc": "Rute rahasia: tema Jejak Situs Sejarah (Sitombak) & Petualakan Rahasia). Dibuka H-1 via WhatsApp.",
+        "desc": "Satu paket kejutan dengan dua tema pilihan: Jejak Situs atau Senja Danau. Rute lengkap dirahasiakan dan dibuka H-1 via WhatsApp.",
         "bullets": [
-          "Terseuk pemandu lokal berlisensi & tiket tersembunyik",
-          "Akses ke lokasi privasi non-komersial Samosir",
+          "Pemandu lokal berlisensi & tiket lokasi rahasia",
+          "Rute surprise dibuka H-1 via WhatsApp",
           "Termasuk penitipan 1 tas/koper per peserta"
         ]
       }
     },
     "mysteryThemes": {
-      "situs": "Jejak Situs — situs sejarah & rumah adat",
-      "senja": "Senja Danau — sunset point & cerita rakyat"
+      "label": "Tema Mystery Tour",
+      "title": "Pilih satu tema untuk perjalanan kejutan Anda",
+      "situs": "Jejak Situs",
+      "senja": "Senja Danau",
+      "situsTag": "Sejarah & Budaya",
+      "senjaTag": "Alam & Sunset",
+      "situsDesc": "Jelajahi situs bersejarah, peninggalan megalitikum, rumah adat, dan cerita budaya Batak di Pulau Samosir bersama pemandu lokal.",
+      "senjaDesc": "Nikmati perbukitan, panorama Danau Toba, dan spot matahari terbenam tersembunyi yang belum banyak diketahui wisatawan.",
+      "reveal": "Rute lengkap dirahasiakan dan baru dibuka H-1 keberangkatan melalui WhatsApp.",
+      "revealShort": "Rute dibuka H-1",
+      "includedGuide": "Pemandu lokal",
+      "includedStorage": "Penitipan bagasi",
+      "themeNotSelected": "Belum dipilih"
     },
     "sop": {
       "eyebrow": "SOP Keamanan International",
@@ -717,6 +736,7 @@
       "title": "1. Layanan & Titik Penitipan",
       "select": "Pilih layanan utama",
       "theme": "Pilih tema Mystery Tour",
+      "themeSelected": "Tema dipilih",
       "suggestions": "Saran untuk Anda",
       "add": "Tambahkan",
       "switch": "Ganti ke paket ini",
@@ -876,6 +896,7 @@
       "dropoffDesc": "Loker Hub Dermaga Tomok — Pintu Keluar Ferry KMP Tao Toba.",
       "destination": "Tujuan Pengantaran",
       "destinationDesc": "Resepsionis hotel tujuan Anda.",
+      "mysteryTheme": "Tema Mystery Tour",
       "tiles": {
         "bagasi": {
           "title": "Rincian Bagasi",
@@ -958,6 +979,7 @@
     },
     "errors": {
       "service": "Silakan pilih layanan terlebih dahulu.",
+      "theme": "Pilih salah satu tema Mystery Tour sebelum melanjutkan.",
       "date": "Pilih tanggal layanan.",
       "contact": "Isi nama dan nomor WhatsApp.",
       "payment": "Pilih metode pembayaran terlebih dahulu.",
@@ -1378,6 +1400,7 @@
       "statusTitle": "Status pesanan",
       "infoTitle": "Informasi layanan",
       "service": "Layanan",
+      "mysteryTheme": "Tema Mystery Tour",
       "date": "Tanggal",
       "meetingPoint": "Titik temu",
       "suitcases": "Koper",

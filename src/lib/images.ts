@@ -30,6 +30,12 @@ export const SERVICE_PHOTO: Record<string, string> = {
   mystery: PHOTOS.sigaleGale,
 };
 
+/** Foto untuk dua tema Mystery Tour. */
+export const MYSTERY_THEME_PHOTO = {
+  situs: PHOTOS.rumahBolon,
+  senja: PHOTOS.heroToba,
+} as const;
+
 /** Foto sampul per pemandu (g1..g6) */
 export const GUIDE_PHOTO: Record<string, string> = {
   g1: PHOTOS.rumahBolon,

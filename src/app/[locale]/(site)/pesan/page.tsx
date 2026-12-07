@@ -15,6 +15,7 @@ export default async function BookingPage({
   searchParams: Promise<{
     guide?: string;
     service?: string;
+    theme?: string;
     meeting?: string;
     destination?: string;
     date?: string;
@@ -23,7 +24,7 @@ export default async function BookingPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { guide, service, meeting, destination, date, suitcases } = await searchParams;
+  const { guide, service, theme, meeting, destination, date, suitcases } = await searchParams;
   const user = await getSession();
   const t = await getTranslations("booking");
   const tnav = await getTranslations("nav");
@@ -57,6 +58,7 @@ export default async function BookingPage({
       <BookingWizard
         initialGuideId={validGuide}
         initialServiceKey={service}
+        initialTheme={theme}
         initialMeetingPoint={meeting}
         initialDestination={destination}
         initialDate={date}

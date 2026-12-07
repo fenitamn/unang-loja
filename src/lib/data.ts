@@ -10,6 +10,28 @@ export type ServiceKey =
 
 export type MysteryTheme = "situs" | "senja";
 
+/** Label internal yang disimpan di catatan pesanan agar tema tetap terbaca di admin. */
+export const MYSTERY_THEME_LABEL: Record<MysteryTheme, string> = {
+  situs: "Jejak Situs",
+  senja: "Senja Danau",
+};
+
+export function isMysteryTheme(value: unknown): value is MysteryTheme {
+  return value === "situs" || value === "senja";
+}
+
+export function mysteryThemeNote(theme: MysteryTheme): string {
+  return `Tema Mystery Tour: ${MYSTERY_THEME_LABEL[theme]}`;
+}
+
+/** Ambil tema Mystery Tour dari catatan pesanan lama/baru. */
+export function extractMysteryTheme(notes?: string | null): MysteryTheme | null {
+  const value = (notes ?? "").toLowerCase();
+  if (value.includes("jejak situs") || value.includes("heritage trail")) return "situs";
+  if (value.includes("senja danau") || value.includes("lake sunset")) return "senja";
+  return null;
+}
+
 export type PaymentMethodKey = "qris" | "bca" | "bsi" | "gopay" | "ovo" | "dana";
 
 export type ZoneKey = "dekat" | "lintas";
