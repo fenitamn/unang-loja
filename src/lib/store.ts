@@ -435,12 +435,15 @@ export async function updateOrder(
       return order;
     });
   }
-  const { data } = await getDb()
+  const { data, error } = await getDb()
     .from("orders")
     .update(clean)
     .eq("id", id)
     .select("*")
     .maybeSingle<OrderRecord>();
+  if (error) {
+    console.error("[store:updateOrder]", error);
+  }
   return data ?? null;
 }
 

@@ -346,10 +346,20 @@ export default function BookingWizard({
 
   useEffect(() => {
     if (!qrisSession || qrisSession.paid || qrisSession.expired) return;
-    const timer = window.setInterval(() => {
+    const checkNow = () => {
       void checkQrisStatus(qrisSession.resi);
-    }, 3000);
-    return () => window.clearInterval(timer);
+    };
+    const timer = window.setInterval(checkNow, 3000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") checkNow();
+    };
+    window.addEventListener("focus", checkNow);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkNow);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [qrisSession]);
 
   useEffect(() => {
@@ -359,7 +369,7 @@ export default function BookingWizard({
       setPaymentStatus("PAID");
       setQrisSession(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 1500);
+    }, 2500);
     return () => window.clearTimeout(timer);
   }, [qrisSession]);
 
