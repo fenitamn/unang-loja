@@ -14,6 +14,23 @@ export type PaymentMethodKey = "qris" | "bca" | "bsi" | "gopay" | "ovo" | "dana"
 
 export type ZoneKey = "dekat" | "lintas";
 
+export const CUSTOMER_INTEREST_OPTIONS = [
+  "Wisata Alam & Bukit",
+  "Budaya & Sejarah Batak",
+  "Kuliner Lokal",
+  "Fotografi & Spot Estetik",
+  "Jelajah Pulau (Island Hopping)",
+] as const;
+
+export function generateReferralCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `UL-${code}`;
+}
+
 export interface Service {
   key: ServiceKey;
   price: number;

@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { Link } from "@/i18n/navigation";
 import {
   CROSS_SELL,
+  CUSTOMER_INTEREST_OPTIONS,
   GUIDES,
   MEETING_POINTS,
   PAYMENT_METHODS,
@@ -44,6 +45,7 @@ interface FormState {
   name: string;
   phone: string;
   email: string;
+  interests: string[];
   referral: string;
   method: PaymentMethodKey | null;
   proofName: string | null;
@@ -78,6 +80,7 @@ const INITIAL: FormState = {
   name: "",
   phone: "",
   email: "",
+  interests: [],
   referral: "",
   method: null,
   proofName: null,
@@ -205,6 +208,11 @@ export default function BookingWizard({
   } | null>(null);
   const [checkingQris, setCheckingQris] = useState(false);
   const [copiedQrisUrl, setCopiedQrisUrl] = useState(false);
+  const [referralValid, setReferralValid] = useState(false);
+  const [referralChecking, setReferralChecking] = useState(false);
+  const [referralMessage, setReferralMessage] = useState<string | null>(null);
+  const [generatedReferral, setGeneratedReferral] = useState<string | null>(null);
+  const [copiedReferral, setCopiedReferral] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -317,10 +325,51 @@ export default function BookingWizard({
     return out;
   }, [service, guide, guidePrice, form.serviceKey, form.addOns, form.suitcases, form.insurance, t, ts]);
 
-  const total = useMemo(
+  const subtotal = useMemo(
     () => lines.reduce((sum, line) => sum + line.qty * line.unit, 0),
     [lines],
   );
+  const discountAmount = referralValid ? Math.round(subtotal * 0.1) : 0;
+  const total = Math.max(0, subtotal - discountAmount);
+
+  function toggleInterest(item: string) {
+    setForm((f) => ({
+      ...f,
+      interests: f.interests.includes(item)
+        ? f.interests.filter((x) => x !== item)
+        : [...f.interests, item],
+    }));
+  }
+
+  async function validateReferral() {
+    const code = form.referral.trim().toUpperCase();
+    if (!code) {
+      setReferralValid(false);
+      setReferralMessage(null);
+      return;
+    }
+    setReferralChecking(true);
+    setReferralMessage(null);
+    try {
+      const res = await fetch(`/api/orders/referral?code=${encodeURIComponent(code)}`);
+      const data = (await res.json().catch(() => ({}))) as {
+        valid?: boolean;
+        error?: string;
+      };
+      if (res.ok && data.valid) {
+        setReferralValid(true);
+        setReferralMessage("✓ Kode referral valid — Diskon 10% diterapkan!");
+      } else {
+        setReferralValid(false);
+        setReferralMessage(data.error ?? "Kode referral tidak valid.");
+      }
+    } catch {
+      setReferralValid(false);
+      setReferralMessage("Gagal memeriksa kode referral.");
+    } finally {
+      setReferralChecking(false);
+    }
+  }
 
   async function checkQrisStatus(resi: string) {
     setCheckingQris(true);
@@ -488,6 +537,8 @@ export default function BookingWizard({
           email: form.email || null,
           paymentMethod: form.method,
           paymentProof: form.proofData,
+          interests: form.interests,
+          referralCode: referralValid ? form.referral.trim().toUpperCase() : null,
           total,
         }),
       });
@@ -501,12 +552,13 @@ export default function BookingWizard({
       }
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
-        order?: { resi: string; payment_status?: string };
+        order?: { resi: string; payment_status?: string; kode_referral?: string | null };
       };
       if (!res.ok || !data.order) {
         setError(data.error ?? t("submitError"));
         return;
       }
+      setGeneratedReferral(data.order.kode_referral ?? null);
 
       if (form.method === "qris") {
         const qrisRes = await fetch("/api/payments/midtrans/qris", {
@@ -821,6 +873,60 @@ export default function BookingWizard({
               <p className="mt-4 text-[11px] leading-relaxed text-ink-soft">
                 ℹ️ {t("success.note")}
               </p>
+
+              {form.interests.length > 0 && (
+                <div className="mt-4 rounded-xl border border-line bg-cream/60 p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-navy-800">
+                    Ketertarikan Wisata Anda
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {form.interests.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-navy-900 border border-line"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {generatedReferral && (
+                <div className="mt-4 rounded-xl border border-gold-300 bg-gold-50 p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold-700">
+                    Kode Referral Unik Anda
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+                    <span className="font-mono text-xl font-extrabold tracking-wider text-navy-900">
+                      {generatedReferral}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(generatedReferral);
+                          setCopiedReferral(true);
+                          window.setTimeout(() => setCopiedReferral(false), 2000);
+                        }}
+                        className="rounded-lg border border-navy-200 bg-white px-3 py-1.5 text-[11px] font-bold text-navy-900 hover:border-navy-700"
+                      >
+                        {copiedReferral ? "✓ Tersalin" : "Salin Kode"}
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `Yuk jelajah Danau Toba & Samosir tanpa ribet bareng UNANG LOJA! Pakai kode referral saya ${generatedReferral} untuk dapat diskon 10% di https://unang-loja.vercel.app/id/pesan`,
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        Bagikan ke Teman &amp; Dapatkan Diskon
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="relative border-t border-dashed border-line bg-cream p-5 text-center lg:border-l lg:border-t-0">
@@ -1662,15 +1768,70 @@ export default function BookingWizard({
                   ))}
                 </select>
               </label>
-              <label className="grid gap-1.5 sm:col-span-2">
-                <span className="text-[11px] font-bold text-navy-900">{t("step3.referral")}</span>
-                <input
-                  value={form.referral}
-                  onChange={(e) => set("referral", e.target.value.toUpperCase())}
-                  className="rounded-lg border border-line bg-white px-3 py-2.5 text-sm uppercase outline-none focus:border-gold-500"
-                />
-                <span className="text-[10px] text-ink-soft">{t("step3.referralNote")}</span>
-              </label>
+              <div className="sm:col-span-2">
+                <p className="text-[11px] font-bold text-navy-900">Ketertarikan Wisata (Opsional)</p>
+                <p className="mt-0.5 text-[10px] text-ink-soft">
+                  Pilih minat wisata agar pemandu dapat menyesuaikan rute &amp; rekomendasi.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {CUSTOMER_INTEREST_OPTIONS.map((item) => {
+                    const active = form.interests.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => toggleInterest(item)}
+                        aria-pressed={active}
+                        className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                          active
+                            ? "border-brand-600 bg-brand-50 text-brand-700"
+                            : "border-line bg-white text-ink hover:border-gold-500"
+                        }`}
+                      >
+                        {active ? "✓ " : ""}
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="grid gap-1.5 sm:col-span-2">
+                <span className="text-[11px] font-bold text-navy-900">
+                  Kode Referral (Opsional)
+                </span>
+                <div className="flex gap-2">
+                  <input
+                    value={form.referral}
+                    placeholder="Contoh: UL-TOBA89"
+                    onChange={(e) => {
+                      set("referral", e.target.value.toUpperCase());
+                      setReferralValid(false);
+                      setReferralMessage(null);
+                    }}
+                    className="flex-1 rounded-lg border border-line bg-white px-3 py-2.5 text-sm uppercase outline-none focus:border-gold-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void validateReferral()}
+                    disabled={referralChecking || !form.referral.trim()}
+                    className="rounded-lg border border-navy-800 bg-navy-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-800 disabled:opacity-50"
+                  >
+                    {referralChecking ? "Cek…" : "Cek Kode"}
+                  </button>
+                </div>
+                {referralMessage && (
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      referralValid ? "text-emerald-700" : "text-brand-600"
+                    }`}
+                  >
+                    {referralMessage}
+                  </span>
+                )}
+                <span className="text-[10px] text-ink-soft">
+                  Masukkan kode referral teman untuk mendapatkan diskon 10%.
+                </span>
+              </div>
             </div>
 
             <div className="mt-5 border-t border-line pt-4">

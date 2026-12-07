@@ -57,6 +57,8 @@ export interface OrderRecord {
   payment_note: string | null;
   admin_note: string | null;
   seal_code: string | null;
+  ketertarikan_pelanggan?: string[] | null;
+  kode_referral?: string | null;
   total: number;
   status: OrderStatus;
   guide_id: string | null;
@@ -394,6 +396,21 @@ export async function getOrderByResi(resi: string): Promise<OrderRecord | null> 
     .from("orders")
     .select("*")
     .or(`resi.eq.${normalized},resi.eq.${rawTrimmed}`)
+    .maybeSingle<OrderRecord>();
+  return data ?? null;
+}
+
+export async function getOrderByReferralCode(code: string): Promise<OrderRecord | null> {
+  const clean = code.trim().toUpperCase();
+  if (!clean) return null;
+  if (storageMode() === "local") {
+    const db = await readLocal();
+    return db.orders.find((o) => o.kode_referral?.toUpperCase() === clean) ?? null;
+  }
+  const { data } = await getDb()
+    .from("orders")
+    .select("*")
+    .eq("kode_referral", clean)
     .maybeSingle<OrderRecord>();
   return data ?? null;
 }

@@ -29,6 +29,10 @@ alter table orders add column if not exists seal_code text;
 alter table orders add column if not exists verified_at timestamptz;
 alter table orders add column if not exists verified_by text;
 alter table orders add column if not exists updated_at timestamptz not null default now();
+alter table orders add column if not exists ketertarikan_pelanggan jsonb not null default '[]'::jsonb;
+alter table orders add column if not exists kode_referral text;
+
+create unique index if not exists orders_kode_referral_idx on orders (kode_referral) where kode_referral is not null;
 
 create index if not exists orders_customer_idx on orders (customer_id);
 create index if not exists orders_payment_idx on orders (payment_status);

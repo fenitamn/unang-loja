@@ -48,6 +48,8 @@ export async function GET(req: NextRequest) {
         name: order.name,
         seal_code: order.seal_code,
         guide_name: guide?.name ?? null,
+        ketertarikan_pelanggan: order.ketertarikan_pelanggan ?? [],
+        kode_referral: order.kode_referral ?? null,
         total: order.total,
         payment_method: order.payment_method,
         created_at: order.created_at,

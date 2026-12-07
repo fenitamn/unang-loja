@@ -33,6 +33,8 @@ type TrackedOrder = {
   status: string;
   suitcases: number;
   participants: number;
+  ketertarikanPelanggan: string[];
+  kodeReferral: string | null;
   checkpoint: number;
 };
 
@@ -49,6 +51,8 @@ type TrackPayload = {
   name: string;
   seal_code: string | null;
   guide_name: string | null;
+  ketertarikan_pelanggan?: string[] | null;
+  kode_referral?: string | null;
   total: number;
   payment_method: string | null;
 };
@@ -86,6 +90,8 @@ function toTracked(o: TrackPayload): TrackedOrder {
     status: o.status,
     suitcases: o.suitcases,
     participants: o.participants,
+    ketertarikanPelanggan: Array.isArray(o.ketertarikan_pelanggan) ? o.ketertarikan_pelanggan : [],
+    kodeReferral: o.kode_referral ?? null,
     checkpoint,
   };
 }
@@ -280,6 +286,57 @@ export default function StatusLookup({
                 <span className="font-semibold text-white">{formatDate(result.date)}</span>
               </p>
             </div>
+
+            {(result.ketertarikanPelanggan.length > 0 || result.kodeReferral) && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-navy-800 pt-4">
+                {result.ketertarikanPelanggan.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-navy-300">
+                      Minat:
+                    </span>
+                    {result.ketertarikanPelanggan.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full bg-navy-800 px-2.5 py-0.5 text-[10px] font-semibold text-gold-200"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {result.kodeReferral && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-navy-300">
+                      Kode Referral:
+                    </span>
+                    <span className="rounded bg-navy-800 px-2 py-0.5 font-mono text-xs font-bold text-gold-200">
+                      {result.kodeReferral}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(result.kodeReferral || "");
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="rounded bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-white/20"
+                    >
+                      Salin Kode
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `Pakai kode referral saya ${result.kodeReferral} untuk dapat diskon 10% di UNANG LOJA: https://unang-loja.vercel.app/id/pesan`,
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700"
+                    >
+                      Bagikan ke Teman &amp; Dapatkan Diskon
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

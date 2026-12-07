@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession, sameOrigin } from "@/lib/auth";
 import { formatNewOrderMessage, sendAdminWhatsApp } from "@/lib/notify";
 import {
+  getOrderByReferralCode,
   getOrderByResi,
   listGuides,
   listOrders,
@@ -10,7 +11,12 @@ import {
   type PaymentStatus,
 } from "@/lib/store";
 import { generateResi } from "@/lib/supabase";
-import { PAYMENT_METHODS, SERVICES } from "@/lib/data";
+import {
+  CUSTOMER_INTEREST_OPTIONS,
+  PAYMENT_METHODS,
+  SERVICES,
+  generateReferralCode,
+} from "@/lib/data";
 
 type CreateOrderBody = {
   serviceKey?: string;
@@ -29,6 +35,8 @@ type CreateOrderBody = {
   paymentMethod?: string | null;
   paymentRef?: string | null;
   paymentProof?: string | null;
+  interests?: string[];
+  referralCode?: string | null;
   total?: number;
 };
 
@@ -119,6 +127,27 @@ export async function POST(req: NextRequest) {
       resi = generateResi();
     }
 
+    let kodeReferral = generateReferralCode();
+    for (let i = 0; i < 5 && (await getOrderByReferralCode(kodeReferral)); i += 1) {
+      kodeReferral = generateReferralCode();
+    }
+
+    const allowedInterests = new Set<string>(CUSTOMER_INTEREST_OPTIONS);
+    const interests = Array.isArray(body.interests)
+      ? body.interests
+          .map((item) => clean(item, 80))
+          .filter((item) => allowedInterests.has(item))
+          .slice(0, 5)
+      : [];
+
+    const appliedReferral = body.referralCode
+      ? clean(body.referralCode, 20).toUpperCase()
+      : "";
+    const validReferral =
+      appliedReferral && /^UL-[A-Z0-9]{6}$/.test(appliedReferral)
+        ? await getOrderByReferralCode(appliedReferral)
+        : null;
+
     const order = await createOrder({
       resi,
       customer_id: user.id,
@@ -129,7 +158,12 @@ export async function POST(req: NextRequest) {
       zone: body.zone ? clean(body.zone, 20) : null,
       suitcases: Math.max(1, Math.min(50, Math.round(Number(body.suitcases) || 1))),
       participants: Math.max(1, Math.min(50, Math.round(Number(body.participants) || 1))),
-      notes: body.notes ? clean(body.notes, 1000) : null,
+      notes: [
+        body.notes ? clean(body.notes, 900) : "",
+        validReferral ? `Referral: ${validReferral.kode_referral} (-10%)` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ") || null,
       name: clean(user.name, 120),
       phone,
       email: user.email ? clean(user.email, 160) : null,
@@ -140,6 +174,8 @@ export async function POST(req: NextRequest) {
       payment_note: null,
       admin_note: null,
       seal_code: null,
+      ketertarikan_pelanggan: interests,
+      kode_referral: kodeReferral,
       total,
       status: "BARU",
       guide_id: guideId,

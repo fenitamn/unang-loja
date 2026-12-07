@@ -126,6 +126,23 @@ export default function OrderCard({
           {order.add_ons.length > 0 && (
             <p className="text-[10px] text-ink-soft">+ {order.add_ons.join(", ")}</p>
           )}
+          {Array.isArray(order.ketertarikan_pelanggan) && order.ketertarikan_pelanggan.length > 0 && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {order.ketertarikan_pelanggan.map((item) => (
+                <span
+                  key={item}
+                  className="rounded bg-cream px-1.5 py-0.5 text-[9px] font-semibold text-navy-800"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          )}
+          {order.kode_referral && (
+            <p className="mt-1 font-mono text-[10px] font-semibold text-gold-700">
+              Ref: {order.kode_referral}
+            </p>
+          )}
         </div>
         <div>
           <p className="text-[9px] font-bold uppercase tracking-wide text-ink-soft">Jadwal & Titik</p>
