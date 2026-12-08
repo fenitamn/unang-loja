@@ -118,3 +118,21 @@ on conflict (key) do nothing;
 update app_users
 set phone = '6285143180788'
 where role = 'admin';
+
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS ketertarikan_pelanggan text[] DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS kode_referral varchar(9) UNIQUE,
+  ADD COLUMN IF NOT EXISTS used_referral_code varchar(9),
+  ADD COLUMN IF NOT EXISTS discount_amount numeric(12, 2) DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS idx_orders_kode_referral ON orders (kode_referral);
+
+CREATE OR REPLACE FUNCTION validate_referral_code(p_code text)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM orders WHERE kode_referral = UPPER(TRIM(p_code))
+  );
+$$;
