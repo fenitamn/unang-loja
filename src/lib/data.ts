@@ -61,8 +61,8 @@ export interface Service {
 }
 
 export const SERVICES: Service[] = [
-  { key: "pemanduan", price: 1_000, unit: "perBooking", emoji: "🧭" },
-  { key: "penitipan", price: 1_000, unit: "perSuitcaseDay", emoji: "🧳" },
+  { key: "pemanduan", price: 300_000, unit: "perBooking", emoji: "🧭" },
+  { key: "penitipan", price: 25_000, unit: "perSuitcaseDay", emoji: "🧳" },
   { key: "antarDekat", price: 75_000, unit: "perTrip", emoji: "🛺" },
   { key: "antarLintas", price: 150_000, unit: "perTrip", emoji: "🚗" },
   { key: "fleksibel", price: 350_000, unit: "perBooking", emoji: "🌊" },
