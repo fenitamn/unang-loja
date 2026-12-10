@@ -318,6 +318,17 @@
           "Private groups up to 5 people"
         ]
       },
+      "pemanduanFull": {
+        "name": "Full-Day Guided Tour",
+        "code": "PW-02",
+        "rating": "5.0 (52 reviews)",
+        "desc": "Full 1-day (8-hour) guided exploration of Batak heritage sites, Samosir viewpoints, and local culinary stops.",
+        "bullets": [
+          "Full-day duration (up to 8 hours)",
+          "Photo documentation & top local culinary stops",
+          "Private groups up to 5 people"
+        ]
+      },
       "penitipan": {
         "name": "Sealed Luggage Storage",
         "code": "BS-01",

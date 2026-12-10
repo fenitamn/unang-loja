@@ -318,6 +318,17 @@
           "Rommbongan privat hingga maks. 5 orang"
         ]
       },
+      "pemanduanFull": {
+        "name": "Pemandu Wisata 1 Hari",
+        "code": "PW-02",
+        "rating": "5.0 (52 ulasan)",
+        "desc": "Pendampingan penuh 1 hari (8 jam) menjelajahi situs budaya Batak, perbukitan Samosir, dan kuliner lokal.",
+        "bullets": [
+          "Durasi penuh 1 hari (hingga 8 jam)",
+          "Dokumentasi foto & rekomendasi kuliner terbaik",
+          "Rombongan privat hingga maks. 5 orang"
+        ]
+      },
       "penitipan": {
         "name": "Penitipan Bagasi Bersegel",
         "code": "BS-01",
@@ -734,7 +745,7 @@
     "next": "Lanjut",
     "step1": {
       "title": "1. Layanan & Titik Penitipan",
-      "select": "Pilih layanan utama",
+      "select": "Pilih layanan (bisa pilih lebih dari 1)",
       "theme": "Pilih tema Mystery Tour",
       "themeSelected": "Tema dipilih",
       "suggestions": "Saran untuk Anda",

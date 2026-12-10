@@ -41,6 +41,7 @@ export function PublishToggle({ id, published }: { id: string; published: boolea
 
 const SERVICE_PRICE: Record<ServiceKey, { price: number; unit: string }> = {
   pemanduan: { price: 300_000, unit: "per booking" },
+  pemanduanFull: { price: 500_000, unit: "per booking" },
   penitipan: { price: 25_000, unit: "per koper / hari" },
   antarDekat: { price: 75_000, unit: "per trip" },
   antarLintas: { price: 150_000, unit: "per trip" },

@@ -23,6 +23,7 @@ export const PHOTOS = {
 /** Foto sampul per layanan (kunci = ServiceKey di data.ts) */
 export const SERVICE_PHOTO: Record<string, string> = {
   pemanduan: PHOTOS.tortor,
+  pemanduanFull: PHOTOS.tortor,
   penitipan: PHOTOS.koper,
   antarDekat: "/images/zona-dekat.jpg",
   antarLintas: PHOTOS.tuktuk,

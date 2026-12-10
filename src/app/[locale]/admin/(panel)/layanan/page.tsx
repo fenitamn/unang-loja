@@ -5,7 +5,8 @@ import type { ServiceKey } from "@/lib/data";
 import { listServices } from "@/lib/store";
 
 const META: Record<ServiceKey, { label: string; emoji: string }> = {
-  pemanduan: { label: "Pemanduan Wisata", emoji: "🧭" },
+  pemanduan: { label: "Pemandu Wisata Setengah Hari", emoji: "🧭" },
+  pemanduanFull: { label: "Pemandu Wisata 1 Hari", emoji: "🗺️" },
   penitipan: { label: "Penitipan Koper", emoji: "🧳" },
   antarDekat: { label: "Antar Bagasi — Zona Dekat", emoji: "🛺" },
   antarLintas: { label: "Antar Bagasi — Lintas", emoji: "🚗" },

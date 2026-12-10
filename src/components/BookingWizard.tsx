@@ -270,13 +270,51 @@ export default function BookingWizard({
   }
 
   function selectService(key: ServiceKey) {
-    setForm((f) => ({
-      ...f,
-      serviceKey: key,
-      theme: key === "mystery" ? f.theme : null,
-      addOns: [],
-      guideId: key === "pemanduan" ? f.guideId ?? guideList[0]?.id ?? null : f.guideId,
-    }));
+    setForm((f) => {
+      const isMain = f.serviceKey === key;
+      const isAddOn = f.addOns.includes(key);
+
+      if (isMain) {
+        const [nextMain, ...restAddOns] = f.addOns;
+        return {
+          ...f,
+          serviceKey: nextMain ?? null,
+          addOns: restAddOns,
+          theme: key === "mystery" ? null : f.theme,
+        };
+      }
+
+      if (isAddOn) {
+        return {
+          ...f,
+          addOns: f.addOns.filter((item) => item !== key),
+          theme: key === "mystery" ? null : f.theme,
+        };
+      }
+
+      const nextZone =
+        key === "antarLintas" ? "lintas" : key === "antarDekat" ? "dekat" : f.zone;
+      const nextGuideId =
+        key === "pemanduan" || key === "pemanduanFull"
+          ? f.guideId ?? guideList[0]?.id ?? null
+          : f.guideId;
+
+      if (!f.serviceKey) {
+        return {
+          ...f,
+          serviceKey: key,
+          zone: nextZone,
+          guideId: nextGuideId,
+        };
+      }
+
+      return {
+        ...f,
+        addOns: [...f.addOns, key],
+        zone: nextZone,
+        guideId: nextGuideId,
+      };
+    });
   }
 
   function toggleAddOn(key: ServiceKey) {
@@ -292,7 +330,12 @@ export default function BookingWizard({
     if (!service) return [];
     const out: PriceLine[] = [];
     const baseUnit =
-      form.serviceKey === "pemanduan" && guide && guidePrice > 0 ? guidePrice : service.price;
+      (form.serviceKey === "pemanduan" || form.serviceKey === "pemanduanFull") &&
+      guide &&
+      guidePrice > 0 &&
+      form.serviceKey === "pemanduan"
+        ? guidePrice
+        : service.price;
     out.push({
       key: service.key,
       label: ts(`items.${service.key}.name`),
@@ -304,7 +347,7 @@ export default function BookingWizard({
           ? form.theme
             ? `${ts("mysteryThemes.label")}: ${ts(`mysteryThemes.${form.theme}`)}`
             : ts("mysteryThemes.themeNotSelected")
-          : form.serviceKey === "pemanduan" && guide
+          : (form.serviceKey === "pemanduan" || form.serviceKey === "pemanduanFull") && guide
             ? guide.name
             : undefined,
     });
@@ -319,11 +362,17 @@ export default function BookingWizard({
         code: ts(`items.${key}.code`),
         qty: key === "penitipan" ? form.suitcases : 1,
         unit: isGuideAddOn && guide && guidePrice > 0 ? guidePrice : addOn.price,
-        note: isGuideAddOn && guide ? guide.name : undefined,
+        note: (key === "pemanduan" || key === "pemanduanFull") && guide ? guide.name : undefined,
       });
     }
 
-    if (guide && form.serviceKey !== "pemanduan" && !form.addOns.includes("pemanduan")) {
+    if (
+      guide &&
+      form.serviceKey !== "pemanduan" &&
+      form.serviceKey !== "pemanduanFull" &&
+      !form.addOns.includes("pemanduan") &&
+      !form.addOns.includes("pemanduanFull")
+    ) {
       out.push({
         key: "guide",
         label: `${t("step3.selected")}: ${guide.name}`,
@@ -1324,7 +1373,7 @@ export default function BookingWizard({
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {availableServices.map((s) => {
-                const selected = form.serviceKey === s.key;
+                const selected = form.serviceKey === s.key || form.addOns.includes(s.key);
                 return (
                   <button
                     key={s.key}
@@ -1361,7 +1410,7 @@ export default function BookingWizard({
               })}
             </div>
 
-            {form.serviceKey === "mystery" && (
+            {(form.serviceKey === "mystery" || form.addOns.includes("mystery")) && (
               <div className="mt-4 overflow-hidden rounded-2xl border border-gold-200 bg-gradient-to-br from-gold-50 via-white to-cream p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -2111,7 +2160,7 @@ export default function BookingWizard({
                   {form.suitcases} · {t(`step2.sizes.${form.suitcaseSize}.name`)}
                 </dd>
               </div>
-              {form.serviceKey === "mystery" && (
+              {(form.serviceKey === "mystery" || form.addOns.includes("mystery")) && (
                 <div className="flex items-start justify-between gap-2">
                   <dt className="text-ink-soft">{ts("mysteryThemes.label")}</dt>
                   <dd
@@ -2127,7 +2176,7 @@ export default function BookingWizard({
               )}
             </dl>
 
-            {form.serviceKey === "mystery" && (
+            {(form.serviceKey === "mystery" || form.addOns.includes("mystery")) && (
               <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-snug text-gold-700">
                 <span aria-hidden="true">🔒</span>
                 {ts("mysteryThemes.revealShort")}

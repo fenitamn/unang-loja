@@ -12,6 +12,7 @@ type TabKey = "all" | "storage" | "guide" | "bundle";
 
 const TAB_OF: Record<ServiceKey, TabKey> = {
   pemanduan: "guide",
+  pemanduanFull: "guide",
   penitipan: "storage",
   antarDekat: "storage",
   antarLintas: "storage",

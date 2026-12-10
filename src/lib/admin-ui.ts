@@ -44,7 +44,8 @@ export const PAYMENT_METHOD_LABEL: Record<string, string> = {
 };
 
 export const SERVICE_LABEL: Record<string, string> = {
-  pemanduan: "Pemanduan Wisata",
+  pemanduan: "Pemanduan Wisata (Setengah Hari)",
+  pemanduanFull: "Pemandu Wisata 1 Hari",
   penitipan: "Penitipan Koper",
   antarDekat: "Antar Bagasi — Zona Dekat",
   antarLintas: "Antar Bagasi — Lintas",

@@ -2,6 +2,7 @@
 
 export type ServiceKey =
   | "pemanduan"
+  | "pemanduanFull"
   | "penitipan"
   | "antarDekat"
   | "antarLintas"
@@ -62,6 +63,7 @@ export interface Service {
 
 export const SERVICES: Service[] = [
   { key: "pemanduan", price: 300_000, unit: "perBooking", emoji: "🧭" },
+  { key: "pemanduanFull", price: 500_000, unit: "perBooking", emoji: "🗺️" },
   { key: "penitipan", price: 25_000, unit: "perSuitcaseDay", emoji: "🧳" },
   { key: "antarDekat", price: 75_000, unit: "perTrip", emoji: "🛺" },
   { key: "antarLintas", price: 150_000, unit: "perTrip", emoji: "🚗" },
